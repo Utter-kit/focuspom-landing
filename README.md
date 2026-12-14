@@ -1,115 +1,80 @@
-# FocusPom Landing Page
+# FocusPom
 
-FocusPom 是一个基于 React + Vite 的动态产品官网，用来展示 iOS 专注番茄钟应用的核心功能、视觉风格和交互体验。
+**简体中文** · [English](./README.en.md)
 
-线上入口为 [FocusPom 交互演示](https://luminous-longma-4a916d.netlify.app/#demo)。顶栏右侧的「AI 助手」提供产品问答，菜单里可以暂停背景、切换深浅色。背景也会遵循系统的减少动态效果设置。
+[在线体验](https://luminous-longma-4a916d.netlify.app/#demo) · [选择任务](https://luminous-longma-4a916d.netlify.app/#guide) · [常见问题](https://luminous-longma-4a916d.netlify.app/#faq)
 
-## 功能亮点
+FocusPom 是一款番茄钟。选一件小事，专心做上几分钟，结束后就能看到这件事花了多少时间。
 
-- iOS 专注番茄钟产品介绍
-- 阅读 5 分钟、写作或错题 10 分钟，示例任务可直接带入模拟器
-- 网页模拟器支持 5 或 10 分钟真实倒计时、1 分钟短休和每四轮 5 分钟长休；本标签页刷新可恢复，完整专注会计入任务和模拟器统计
-- 阅读、写作和备考指南，示例任务可以直接带入计时器
-- 任务进度、统计复盘和模拟手机的实时活动预览
-- 助手按 FocusTime 原生 App 和网页演示分别说明操作，支持查询自定义专注周期的用时。构建时根据 App 支持的四项设置生成周期表，查询时按专注分钟数读取对应文件。
-- 首屏至页脚使用冷白色放射光束，光源随标题位置调整，离开视口即暂停
-- 响应式布局，适配桌面和移动端
-- Netlify 部署配置已包含
+这个仓库包含用 React 和 Vite 开发的产品官网、交互式计时模拟器和中文个人助手。网页支持桌面和手机浏览，打开就能试用。
 
-## 技术栈
+<p align="center">
+  <img src="./assets/app-focus.webp" width="22%" alt="手机应用的专注倒计时">
+  <img src="./assets/app-tasks.webp" width="22%" alt="今日任务及预计轮数">
+  <img src="./assets/app-stats.webp" width="22%" alt="每周专注时长和任务分布">
+</p>
 
-- React
-- Vite
-- CSS Animations
-- Netlify
+## 试一轮 5 分钟的专注
 
-## 本地运行
+1. 打开[使用场景](https://luminous-longma-4a916d.netlify.app/#guide)，选择「阅读」，点击「使用此任务」。模拟器会选中「读两页并记下要点」。
+2. 点击「开始专注」。用前 4 分钟读两页，最后 1 分钟合上书，试着复述一个要点。
+3. 到点后点击「查看统计」。这次记录会增加 **1 轮、5 分钟**。下次也可以选「写作」或「备考」，试试 10 分钟。
 
-建议使用 Node.js 22.12 或更高版本。在仓库根目录安装锁定的依赖。
+网页按真实时间倒计时。前三轮结束后可短休 1 分钟，第 4 轮结束后可长休 5 分钟。手机 App 默认每轮专注 25 分钟。
+
+## 个人助手与记录
+
+点击右上角的「AI 助手」，用中文提问。助手可以查看当前标签页的模拟器进度。试试先发箭头左边的问题，再发右边的追问。
+
+| 想了解的内容 | 可以这样问 |
+| --- | --- |
+| 当前任务和剩余时间 | 我正在做哪项任务？ → 这轮还剩多久？ |
+| 专注记录 | 今天完成了几轮？ → 那这周呢？ |
+| 时间安排 | 只有 5 分钟怎么复习？ → 那 10 分钟呢？ |
+| 网页与 App 的区别 | 模拟器怎么改时长？ → 那手机上呢？ |
+
+- **查看进度**　模拟器的「统计」只计入做完的专注。跳过、休息和状态预览都不计入。官网下方的「专注趋势」使用示例数据。
+- **保存数据**　任务、计时状态和记录保存在当前标签页，刷新后可以恢复。手机 App 的记录单独保存。刷新网页会清空对话。
+- **调整外观**　右上角菜单可以切换深浅色、暂停流动背景。动效默认跟随系统的「减少动态效果」设置。
+
+## 本地开发
+
+建议使用 Node.js 22.12 或更高版本和 npm。
 
 ```bash
+git clone https://github.com/Utter-kit/focuspom-landing.git
+cd focuspom-landing
 npm ci
-```
-
-启动开发服务器：
-
-```bash
 npm run dev
 ```
 
-默认访问：
+打开 [http://127.0.0.1:5173/](http://127.0.0.1:5173/)。如果端口已占用，请使用终端显示的地址。
 
-```text
-http://127.0.0.1:5173/
-```
+| 命令 | 用途 |
+| --- | --- |
+| `npm test` | 测试计时恢复、统计、助手问答和周期计算 |
+| `npm run build` | 生成可部署的 `dist/` 目录 |
+| `npm run preview` | 在本地预览上一次构建的结果 |
+| `npm run knowledge` | 重新生成周期数据，并在本地有 PRD 时更新检索索引 |
 
-也可以指定端口：
+[Netlify 配置](./netlify.toml)已指定构建命令 `npm run build` 和发布目录 `dist`。
 
-```bash
-npm run dev -- --host 0.0.0.0 --port 5174
-```
+## 维护指南
 
-## 构建
+| 模块 | 主要文件 |
+| --- | --- |
+| 页面与使用场景 | [index.html](./index.html) · [App.jsx](./src/App.jsx) |
+| 模拟器与记录 | [demo.js](./src/demo.js) · [simulator.mjs](./src/simulator.mjs) |
+| 问题匹配与上下文 | [assistant.mjs](./src/assistant.mjs) · [assistant-context.mjs](./src/assistant-context.mjs) |
+| 产品知识与周期计算 | [prd.mjs](./src/prd.mjs) · [product-guides.mjs](./src/product-guides.mjs) · [focus-cycles.mjs](./src/focus-cycles.mjs) |
+| 动态背景 | [WebGL 2](./src/section-scenery.js) · [着色器](./src/silk.frag) · [Canvas 备用实现](./src/light-currents.js) |
 
-### 个人助手知识库
+### 更新知识库
 
-仓库自带检索索引 `src/prd-index.json` 和产品问答，克隆后即可运行。开发、测试和构建前会自动生成约 16 MB 的专注周期数据。助手在当前页面读取计时、任务和统计记录。
+助手在浏览器里匹配问题和产品回答，仓库自带[检索索引](./src/prd-index.json)。开发、测试和构建前会自动生成约 16 MB 的周期数据，浏览器按需读取。读取失败时，助手用同一公式在本地计算。
 
-如需更新索引，将 `FocusPom-PRD.docx` 放在项目根目录，安装 Python 3 后运行 `npm run knowledge`。脚本会核对原文并更新索引。原文和完整副本 `src/prd-data.json` 仅保存在本地。产品规则有变化时，请一并核对 `src/prd.mjs`、`src/product-guides.mjs` 和 `src/assistant.mjs` 里的回答。
+只有从产品需求文档（PRD）重建索引时才需要 Python 3。把 `FocusPom-PRD.docx` 放到项目根目录，运行 `npm run knowledge`，再核对相关回答并运行 `npm test`。原始文档和完整副本 `src/prd-data.json` 仅保留在本地。
 
-运行测试
+### 背景效果来源
 
-```bash
-npm test
-```
-
-### 构建网站
-
-```bash
-npm run build
-```
-
-构建产物会生成在：
-
-```text
-dist/
-```
-
-## Netlify 部署
-
-仓库根目录的 `netlify.toml` 已将构建命令设为 `npm run build`，发布目录设为 `dist`。知识库文件缺失时，网站返回 404，助手改用本地公式计算周期。
-
-## 项目结构
-
-```text
-.
-├── assets/
-│   ├── alpine-tech-landscape.png
-│   ├── app-focus.webp
-│   ├── app-stats.webp
-│   ├── app-tasks.webp
-│   ├── focuspom-overview.png
-│   └── focuspom-prototype-full.png
-├── public/assets/
-│   ├── focuspom-demo.png
-│   └── focuspom-screens.png
-├── src/
-│   ├── App.jsx
-│   ├── section-scenery.js
-│   ├── section-scenery.css
-│   ├── demo.js
-│   ├── main.jsx
-│   ├── navigation.js
-│   ├── dialogs.css
-│   ├── timer.css
-│   ├── scenery.css
-│   └── styles.css
-├── index.html
-├── netlify.toml
-├── package.json
-└── README.md
-```
-
-## 设计方向
-
-首屏到页脚都有两层朝不同方向流动的光带。Canvas 在可见区域实时绘制光带，标题后的冷白光束独立转动。背景默认跟随系统动态偏好，也可以在菜单中开启或暂停。
+流动背景改编自 David Haz 的 React Bits Silk 效果。相关许可见 [React Bits 许可文件](./public/react-bits-license.txt)。
