@@ -1,9 +1,12 @@
 :root {
   --serif: "Baskervville", "Bodoni 72", "Songti SC", "STSong", "Noto Serif CJK SC", SimSun, Georgia, serif;
   --header-height: 72px;
-  scroll-padding-top: calc(var(--header-height) + 12px);
 }
 
+/* Offset anchored content only. Focusing the sticky header must not move the page. */
+main[id], section[id], details[id], #phoneDemo {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
 
 body {
   isolation: isolate;

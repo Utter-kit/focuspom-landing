@@ -1,0 +1,88 @@
+.site-header .language-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 22px;
+  transition: color .18s ease, background-color .18s ease;
+}
+.language-link svg { flex-shrink: 0; }
+.assistant-short { display: none; }
+.site-header .language-link:is(:hover, :focus-visible) {
+  color: var(--text);
+  background: var(--ink-soft);
+}
+.header-actions, .site-header [data-nav] { white-space: nowrap; }
+.phone-frame { scroll-margin-bottom: 10px; }
+.phone-frame .phone-task {
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+/* Accommodate longer English words without shrinking the simulator. */
+html:lang(en) .hero h1 {
+  font-size: clamp(58px, 7.4vw, 114px);
+  line-height: 1.04;
+  letter-spacing: -.026em;
+  word-spacing: .035em;
+}
+html:lang(en) .hero h1 em { margin: 0; font-size: 1.08em; letter-spacing: -.035em; }
+html:lang(en) .hero-text { text-wrap: balance; }
+html:lang(en) .section h2 { letter-spacing: -.026em; }
+html:lang(en) .guide-intro h2 { max-width: none; text-wrap: balance; }
+html:lang(en) .scene-choices span { padding-inline: clamp(11px, 1.14vw, 17px); white-space: nowrap; }
+html:lang(en) .phone-frame .chip { padding-inline: 7px; min-height: 33px; }
+html:lang(en) .phone-frame .view-head h3 { font-size: 19px; }
+html:lang(en) .phone-frame .filter-chips { gap: 3px; }
+html:lang(en) .phone-frame .stats-summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+html:lang(en) .phone-frame .phone-tabs { padding-inline: 6px; }
+html:lang(en) .phone-frame .tab { font-size: 11px; }
+html:lang(en) .phone-frame .task-select strong { font-size: 13px; }
+html:lang(en) .phone-frame .task-remove { font-size: 12px; }
+html:lang(en) .phone-frame .dynamic-island { white-space: nowrap; }
+html:lang(en) .phone-actions button { padding-inline: 5px; }
+html:lang(en) .state-card { gap: 8px; padding-inline: 12px; }
+html:lang(en) .chat-panel .quick-prompts button { padding-inline: 11px; }
+
+@media (max-width: 930px) {
+  .site-header .header-reserve { display: none; }
+  .site-header .menu-reserve { display: flex; }
+}
+@media (max-width: 850px) {
+  .site-header .header-actions { gap: 5px; }
+  .site-header .assistant-trigger { padding-inline: 13px; }
+}
+@media (max-width: 760px) {
+  html:lang(en) .hero h1 { font-size: clamp(51px, 15.5vw, 86px); }
+  html:lang(en) .hero-copy { width: 100%; }
+  html:lang(en) .hero .hero-text { max-width: 26em; }
+  html:lang(en) .gallery-copy h2 { max-width: none; }
+  html:lang(en) .scene-choices span { font-size: 15px; }
+}
+@media (max-width: 480px) {
+  .site-header .header-actions { gap: 3px; }
+  .site-header .language-link { padding-inline: 3px; font-size: 13px; gap: 4px; }
+  .site-header .language-link svg { width: 16px; }
+  .site-header .assistant-trigger { padding-inline: 12px; }
+  .assistant-long { display: none; }
+  .assistant-short { display: inline; }
+  html:lang(en) .hero-actions { gap: 18px; }
+  html:lang(en) .hero-actions .solid-btn { min-width: 0; padding-inline: 18px; }
+  html:lang(en) .section.state-explorer .state-card strong { font-size: 14px; }
+}
+@media (max-width: 365px) {
+  .site-header { gap: 3px; }
+  .site-header .brand { gap: 6px; }
+  .site-header .language-link svg, .site-header .assistant-trigger svg { display: none; }
+  .site-header .assistant-trigger { font-size: 14px; }
+  html:lang(en) .scene-choices span { font-size: 14px; padding-inline: 9px; }
+  html:lang(en) .chip { padding-inline: 10px; }
+}

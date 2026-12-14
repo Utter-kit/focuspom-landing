@@ -1,3 +1,5 @@
+import { copy } from "./locale.mjs";
+
 const header = document.querySelector(".site-header");
 const menu = document.getElementById("site-menu");
 const trigger = header.querySelector(".menu-toggle");
@@ -8,7 +10,7 @@ mobilePages.append(...links.map((link) => link.cloneNode(true)));
 function setMenu(open, returnFocus = false) {
   menu.hidden = !open;
   trigger.setAttribute("aria-expanded", String(open));
-  trigger.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  trigger.setAttribute("aria-label", open ? copy("关闭菜单", "Close menu") : copy("打开菜单", "Open menu"));
   if (returnFocus) trigger.focus({ preventScroll: true });
 }
 
@@ -40,6 +42,9 @@ matchMedia("(max-width: 760px)").addEventListener("change", () => {
   if (!menu.hidden) setMenu(false, true);
 });
 
+const languageLink = header.querySelector("[data-language]");
+const otherPage = languageLink.pathname;
+
 const allLinks = header.querySelectorAll("[data-nav]");
 const sections = links.map((link) => document.querySelector(link.hash));
 let current;
@@ -48,8 +53,16 @@ function updateSection() {
   frame = 0;
   header.classList.toggle("over-hero", scrollY < 16);
   const threshold = header.offsetHeight + innerHeight * .2;
-  const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
-  const active = atBottom ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= threshold);
+  const faq = sections.at(-1);
+  const distanceToEnd = document.documentElement.scrollHeight - Math.ceil(scrollY + innerHeight);
+  // Expanding an answer increases the document height while the reader stays in the FAQ.
+  const readingFAQ = distanceToEnd <= 0 ||
+    (distanceToEnd < innerHeight * .35 && faq.getBoundingClientRect().top < innerHeight * .6);
+  const active = readingFAQ ? faq : sections.findLast(section => section.getBoundingClientRect().top <= threshold);
+  // Keep the section in view when switching languages, even after manual scrolling.
+  const anchor = active?.id ?? (scrollY > 120 ? "phoneDemo" : location.hash === "#demo" ? "demo" : "");
+  const destination = otherPage + (anchor ? "#" + anchor : "");
+  if (languageLink.getAttribute("href") !== destination) languageLink.setAttribute("href", destination);
   if (active === current) return;
   current = active;
   allLinks.forEach((link) => {
@@ -64,7 +77,13 @@ function queueSectionUpdate() {
 }
 window.addEventListener("scroll", queueSectionUpdate, { passive: true });
 window.addEventListener("resize", queueSectionUpdate);
+document.addEventListener("toggle", queueSectionUpdate, true);
 queueSectionUpdate();
+languageLink.addEventListener("click", updateSection);
+// A cached document may still hold the timer state from before the language switch.
+window.addEventListener("pageshow", event => {
+  if (event.persisted) location.reload();
+});
 
 function openLinkedDetails() {
   const target = document.getElementById(location.hash.slice(1));

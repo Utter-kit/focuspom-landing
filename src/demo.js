@@ -3,23 +3,24 @@ import "./dialogs.css";
 import "./timer.css";
 import { breakSeconds, clockModes, focusChoices, loadSimulator, periodStats, saveSimulator } from "./simulator.mjs";
 import { getReply } from "./assistant.mjs";
+import { getEnglishReply } from "./assistant-en.mjs";
+import { copy, english, scenes, presetName, localizeTasks } from "./locale.mjs";
 import { resolveCycle } from "./focus-cycles.mjs";
 import fullPrototypeUrl from "../assets/focuspom-prototype-full.png";
+import englishScreens from "../assets/focuspom-overview-en.webp";
 
-document.querySelector(".gallery-original").href = fullPrototypeUrl;
+document.querySelector(".gallery-original").href = copy(fullPrototypeUrl, englishScreens);
 
 const RING_C = 827;
 const STATS_DATA = {
-  week: { total: 47, trend: "+8%", streak: "6 天", bars: [6, 8, 5, 9, 7, 4, 8] },
-  month: { total: 186, trend: "+12%", streak: "14 天", bars: [12, 18, 15, 22, 19, 16, 20, 14, 21, 17, 19, 13] },
-  year: { total: 2140, trend: "+23%", streak: "31 天", bars: [140, 165, 178, 192, 201, 188, 210, 195, 220, 205, 198, 248] },
+  week: { total: 47, trend: "+8%", streak: copy("6 天", "6 days"), bars: [6, 8, 5, 9, 7, 4, 8] },
+  month: { total: 186, trend: "+12%", streak: copy("14 天", "14 days"), bars: [12, 18, 15, 22, 19, 16, 20, 14, 21, 17, 19, 13] },
+  year: { total: 2140, trend: "+23%", streak: copy("31 天", "31 days"), bars: [140, 165, 178, 192, 201, 188, 210, 195, 220, 205, 198, 248] },
 };
 
-const DEFAULT_TASKS = [
-  { id: 1, name: "读两页并记下要点", done: 0, total: 1, active: true },
-  { id: 2, name: "写完开头的第一稿", done: 0, total: 1, active: false },
-  { id: 3, name: "重做一道错题", done: 0, total: 1, active: false },
-];
+const DEFAULT_TASKS = scenes.map(scene => ({
+  id: scene.id, preset: scene.id, name: presetName(scene), done: 0, total: 1, active: scene.id === 1,
+}));
 
 const panel = document.querySelector(".chat-panel");
 const chatBody = document.querySelector("#chatBody");
@@ -30,6 +31,7 @@ const reserveForm = document.querySelector("#reserveForm");
 const reserveStatus = document.querySelector("#reserveStatus");
 
 const timerState = loadSimulator(DEFAULT_TASKS);
+localizeTasks(timerState.tasks);
 
 const els = {
   focusView: document.querySelector('[data-view="focus"]'),
@@ -100,14 +102,17 @@ function getActiveTask() {
 function updateTaskLabel() {
   const task = getActiveTask();
   if (!task) {
-    els.phoneTask.textContent = "未关联任务";
+    els.phoneTask.textContent = copy("未关联任务", "No task selected");
     return;
   }
   els.phoneTask.textContent = `${task.name} ${task.done}/${task.total}`;
 }
 
 function updateSessionBadge() {
-  els.sessionBadge.textContent = `第 ${timerState.round} / ${timerState.totalRounds} 轮`;
+  els.sessionBadge.textContent = copy(
+    `第 ${timerState.round} / ${timerState.totalRounds} 轮`,
+    `Session ${timerState.round} of ${timerState.totalRounds}`
+  );
 }
 
 function updateIsland(show) {
@@ -122,14 +127,14 @@ function updateIsland(show) {
 
   if (timerState.mode === "shortBreak") {
     els.dynamicIsland.classList.add("theme-green");
-    els.islandLabel.textContent = "短休息";
+    els.islandLabel.textContent = copy("短休息", "Short break");
   } else if (timerState.mode === "longBreak") {
     els.dynamicIsland.classList.add("theme-blue");
-    els.islandLabel.textContent = "长休息";
+    els.islandLabel.textContent = copy("长休息", "Long break");
   } else if (timerState.mode === "paused") {
-    els.islandLabel.textContent = "已暂停";
+    els.islandLabel.textContent = copy("已暂停", "Paused");
   } else {
-    els.islandLabel.textContent = "专注中";
+    els.islandLabel.textContent = copy("专注中", "Focusing");
   }
 }
 
@@ -142,12 +147,12 @@ function applyFocusTheme() {
 }
 
 const stateSamples = {
-  idle: { label: "待开始", appearance: "idle" },
-  running: { label: "专注中", appearance: "focus" },
-  paused: { label: "已暂停", appearance: "paused" },
-  shortBreak: { label: "短休息", appearance: "short" },
-  longBreak: { label: "长休息", appearance: "long" },
-  complete: { label: "专注完成", appearance: "complete" },
+  idle: { label: copy("待开始", "Ready"), appearance: "idle" },
+  running: { label: copy("专注中", "Focusing"), appearance: "focus" },
+  paused: { label: copy("已暂停", "Paused"), appearance: "paused" },
+  shortBreak: { label: copy("短休息", "Short break"), appearance: "short" },
+  longBreak: { label: copy("长休息", "Long break"), appearance: "long" },
+  complete: { label: copy("专注完成", "Session complete"), appearance: "complete" },
 };
 
 const phone = document.getElementById("phoneDemo");
@@ -193,8 +198,8 @@ function renderTime() {
 function renderTimerUI() {
   const mode = timerState.mode;
   const resting = mode === "shortBreak" || mode === "longBreak";
-  heroAction.textContent = mode === "idle" ? "体验计时" : mode === "paused" ? "继续计时" : "查看计时";
-  previewAction.firstChild.textContent = mode === "idle" ? "体验此状态 " : "返回当前计时 ";
+  heroAction.textContent = mode === "idle" ? copy("体验计时", "Start timer") : mode === "paused" ? copy("继续计时", "Resume timer") : copy("查看计时", "View timer");
+  previewAction.firstChild.textContent = mode === "idle" ? copy("体验此状态 ", "Preview in timer ") : copy("返回当前计时 ", "Back to timer ");
   applyFocusTheme();
   updateSessionBadge();
   updateTaskLabel();
@@ -205,25 +210,26 @@ function renderTimerUI() {
     button.setAttribute("aria-pressed", String(Number(button.dataset.minutes) === timerState.minutes));
   });
   els.focusDuration.value = String(timerState.minutes);
-  els.durationLabel.textContent = mode === "idle" ? "专注时长" : "下轮专注时长";
+  els.durationLabel.textContent = mode === "idle" ? copy("专注时长", "Focus time") : copy("下轮专注时长", "Next session");
   els.heroMinutes.textContent = String(resting || mode === "idle" ? timerState.minutes : timerState.total / 60);
   els.timerHint.hidden = mode === "idle";
-  els.timerHint.textContent = timerState.sample ? "状态预览 · 不计入统计" :
-    (resting ? "本次休息" : "本轮专注") + " · " + timerState.total / 60 + " 分钟";
+  els.timerHint.textContent = timerState.sample ? copy("状态预览 · 不计入统计", "Preview · Not recorded") :
+    (resting ? copy("本次休息", "Break") : copy("本轮专注", "Focus")) + " · " + timerState.total / 60 + copy(" 分钟", " min");
   els.btnPrimary.hidden = mode !== "idle" && mode !== "paused";
-  els.btnPrimary.textContent = mode === "paused" ? "继续专注" : "开始专注";
+  els.btnPrimary.textContent = mode === "paused" ? copy("继续专注", "Resume") : copy("开始专注", "Start focus");
   els.secondaryRow.hidden = mode === "idle" || mode === "complete";
   els.btnPause.hidden = mode !== "running";
-  els.btnSkip.textContent = resting ? "结束休息" : "跳过";
+  els.btnSkip.textContent = resting ? copy("结束休息", "End break") : copy("跳过", "Skip");
   updateIsland(mode !== "idle" && mode !== "complete");
   els.completeOverlay.hidden = mode !== "complete" || els.focusView.hidden;
   els.skipDialog.hidden = true;
   phoneScreen.inert = !els.completeOverlay.hidden;
   if (mode === "complete") {
     const longBreak = timerState.round === timerState.totalRounds;
-    els.completeMeta.textContent = timerState.sample ? "状态预览 · 不计入统计" :
-      "第 " + timerState.round + " 轮 · 已记录 " + timerState.total / 60 + " 分钟";
-    els.btnBreak.textContent = longBreak ? "开始长休息" : "开始短休息";
+    els.completeMeta.textContent = timerState.sample ? copy("状态预览 · 不计入统计", "Preview · Not recorded") :
+      copy(`第 ${timerState.round} 轮 · 已记录 ${timerState.total / 60} 分钟`,
+      `Session ${timerState.round} · ${timerState.total / 60} min logged`);
+    els.btnBreak.textContent = longBreak ? copy("开始长休息", "Start long break") : copy("开始短休息", "Start short break");
   }
 }
 
@@ -379,11 +385,13 @@ heroAction.addEventListener("click", () => {
   showPhone();
 });
 
-export function tryGuideTask(name, minutes) {
+export function tryGuideTask(scene) {
+  const name = presetName(scene);
+  const { minutes } = scene;
   if (timerState.mode === "idle") chooseDuration(minutes);
-  let task = timerState.tasks.find((item) => item.name === name);
+  let task = timerState.tasks.find(item => item.preset === scene.id);
   if (!task) {
-    task = { id: Date.now(), name, done: 0, total: 1, active: false };
+    task = { id: Date.now(), preset: scene.id, name, done: 0, total: 1, active: false };
     timerState.tasks.push(task);
   }
   timerState.tasks.forEach((item) => { item.active = item === task; });
@@ -419,6 +427,10 @@ previewState("idle");
 
 const phoneTabs = [...document.querySelectorAll(".phone-tabs .tab")];
 function switchTab(tab) {
+  if (tab !== timerState.tab) {
+    timerState.tab = tab;
+    saveSimulator(timerState, !els.skipDialog.hidden);
+  }
   document.querySelectorAll(".phone-view").forEach((view) => {
     const active = view.dataset.view === tab;
     view.classList.toggle("is-active", active);
@@ -456,7 +468,7 @@ phoneTabs.forEach((button, index) => {
     phoneTabs[next].focus();
   });
 });
-switchTab("focus");
+switchTab(phoneTabs.some(button => button.dataset.tab === timerState.tab) ? timerState.tab : "focus");
 
 const gallery = document.querySelector(".screen-gallery");
 const previews = [...gallery.querySelectorAll("[data-demo-view]")];
@@ -484,7 +496,7 @@ syncGalleryArrows();
 const undoTask = document.createElement("div");
 undoTask.className = "task-undo";
 undoTask.hidden = true;
-undoTask.innerHTML = '<span role="status"></span><button type="button">撤销</button>';
+undoTask.innerHTML = `<span role="status"></span><button type="button">${copy("撤销", "Undo")}</button>`;
 els.taskList.after(undoTask);
 let lastRemoval = null;
 
@@ -501,7 +513,7 @@ function renderTasks() {
     li.className = task.active ? "task-item is-active" : "task-item";
     li.innerHTML = `
       <button type="button" class="task-select"><strong></strong><span></span></button>
-      <button type="button" class="task-remove">删除</button>
+      <button type="button" class="task-remove">${copy("删除", "Delete")}</button>
     `;
     const select = li.querySelector(".task-select");
     select.dataset.selectTask = String(task.id);
@@ -516,7 +528,7 @@ function renderTasks() {
       focusTask(task.id);
     });
     const remove = li.querySelector(".task-remove");
-    remove.setAttribute("aria-label", "删除任务“" + task.name + "”");
+    remove.setAttribute("aria-label", copy("删除任务“", "Delete “") + task.name + "”");
     remove.addEventListener("click", () => {
       const index = timerState.tasks.indexOf(task);
       lastRemoval = { task, index };
@@ -526,7 +538,7 @@ function renderTasks() {
       updateTaskLabel();
       saveSimulator(timerState, !els.skipDialog.hidden);
       undoTask.hidden = false;
-      undoTask.querySelector("span").textContent = "已删除任务";
+      undoTask.querySelector("span").textContent = copy("已删除任务", "Task deleted");
       undoTask.querySelector("button").focus({ preventScroll: true });
     });
     els.taskList.appendChild(li);
@@ -550,7 +562,7 @@ undoTask.querySelector("button").addEventListener("click", () => {
 function showComposer(open) {
   els.taskComposer.hidden = !open;
   els.btnAddTask.setAttribute("aria-expanded", String(open));
-  els.btnAddTask.setAttribute("aria-label", open ? "收起添加任务" : "添加任务");
+  els.btnAddTask.setAttribute("aria-label", open ? copy("收起添加任务", "Close task form") : copy("添加任务", "Add a task"));
   els.btnAddTask.textContent = open ? "×" : "+";
   if (open) els.taskNameInput.focus();
 }
@@ -569,7 +581,7 @@ els.taskComposer.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = els.taskNameInput.value.trim();
   if (!name) {
-    els.taskNameInput.setCustomValidity("请输入任务名称");
+    els.taskNameInput.setCustomValidity(copy("请输入任务名称", "Enter a task name"));
     els.taskNameInput.reportValidity();
     return;
   }
@@ -591,18 +603,18 @@ function renderBarChart(container, values, max = Math.max(...values, 1)) {
       return bar;
     }));
   }
-  container.setAttribute("aria-label", "各时段完成的番茄数，" + values.join("、"));
+  container.setAttribute("aria-label", copy("各时段完成的番茄数，", "Completed sessions by period, ") + values.join(copy("、", ", ")));
   values.forEach((value, i) => {
     const bar = container.children[i];
     bar.style.height = `${(value / max) * 100}%`;
-    bar.title = value + " 个番茄";
+    bar.title = value + copy(" 个番茄", value === 1 ? " session" : " sessions");
   });
 }
 
 function updatePhoneStats(range = els.statsFilters.querySelector(".is-active").dataset.range) {
   const stats = periodStats(timerState.records, range);
   els.statsTotal.textContent = String(stats.rounds);
-  els.statsMinutes.textContent = stats.minutes + " 分钟";
+  els.statsMinutes.textContent = stats.minutes + copy(" 分钟", " min");
   els.statsEmpty.hidden = stats.rounds > 0;
   els.barChart.hidden = !stats.rounds;
   renderBarChart(els.barChart, stats.bars);
@@ -647,9 +659,14 @@ els.intensitySlider.addEventListener("input", () => {
 });
 
 document.querySelectorAll(".toggle").forEach((toggle) => {
+  if (typeof timerState.options?.[toggle.dataset.toggle] === "boolean") {
+    toggle.setAttribute("aria-pressed", String(timerState.options[toggle.dataset.toggle]));
+  }
   toggle.addEventListener("click", () => {
     const pressed = toggle.getAttribute("aria-pressed") === "true";
     toggle.setAttribute("aria-pressed", String(!pressed));
+    timerState.options = { ...timerState.options, [toggle.dataset.toggle]: !pressed };
+    saveSimulator(timerState, !els.skipDialog.hidden);
     if (toggle.dataset.toggle === "liveActivity") updateIsland(timerState.mode !== "idle" && timerState.mode !== "complete");
     navigator.vibrate?.(8);
   });
@@ -663,7 +680,10 @@ swatches.forEach((swatch) => {
       item.setAttribute("aria-pressed", String(item === swatch));
     });
     document.documentElement.style.setProperty("--accent", swatch.style.getPropertyValue("--swatch"));
+    timerState.accent = swatch.dataset.swatch;
+    saveSimulator(timerState, !els.skipDialog.hidden);
   });
+  if (swatch.dataset.swatch === timerState.accent) swatch.click();
 });
 
 function fireConfetti() {
@@ -742,7 +762,7 @@ panel.addEventListener("toggle", sizeDialogs);
 reserveModal.addEventListener("toggle", sizeDialogs);
 
 chatBody.setAttribute("role", "log");
-chatBody.setAttribute("aria-label", "问答记录");
+chatBody.setAttribute("aria-label", copy("问答记录", "Conversation"));
 const sendButton = chatForm.querySelector("button[type=submit]");
 const updateSendButton = () => { sendButton.disabled = !chatInput.value.trim(); };
 chatInput.addEventListener("input", updateSendButton);
@@ -764,7 +784,7 @@ async function answerQuestion(question) {
   chatBody.scrollTop = chatBody.scrollHeight;
   let pending;
   const waiting = setTimeout(() => {
-    pending = appendMessage("正在查询专注周期…", "bot");
+    pending = appendMessage(copy("正在查询专注周期…", "Calculating your focus cycle…"), "bot");
     chatBody.scrollTop = chatBody.scrollHeight;
   }, 240);
   let reply;
@@ -772,7 +792,8 @@ async function answerQuestion(question) {
     tick();
     const { mode, minutes, total, remaining, round, totalRounds, sample, tasks, records } = timerState;
     const context = { mode, minutes, total, remaining, round, totalRounds, sample, tasks, records, confirmingSkip: !els.skipDialog.hidden };
-    reply = await resolveCycle(getReply(question, previousReply, context));
+    const answer = english ? getEnglishReply : getReply;
+    reply = await resolveCycle(answer(question, previousReply, context));
   } finally {
     clearTimeout(waiting);
     pending?.remove();
@@ -783,7 +804,7 @@ async function answerQuestion(question) {
     const action = document.createElement("button");
     action.type = "button";
     action.className = "chat-inline-action";
-    action.textContent = "预约试用";
+    action.textContent = copy("预约试用", "App trial");
     action.dataset.openReserve = "";
     action.setAttribute("aria-haspopup", "dialog");
     chatBody.appendChild(action);
@@ -795,7 +816,7 @@ function askQuestion(value) {
   const question = value.trim();
   if (!question) return;
   replies = replies.then(() => answerQuestion(question)).catch(() => {
-    appendMessage("这次回答没能显示，请再试一次。", "bot");
+    appendMessage(copy("这次回答没能显示，请再试一次。", "I couldn’t load that answer. Please try again."), "bot");
   });
 }
 
@@ -843,13 +864,13 @@ reserveForm.addEventListener("submit", (event) => {
   const fields = reserveForm.elements;
   data.name = data.name.trim();
   data.contact = data.contact.trim();
-  if (!data.name) return fieldError(fields.namedItem("name"), "请填写姓名。");
+  if (!data.name) return fieldError(fields.namedItem("name"), copy("请填写姓名。", "Enter your name."));
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const phone = /^\+?\d{7,15}$/;
   if (!email.test(data.contact) && !phone.test(data.contact.replace(/[ ()-]/g, ""))) {
-    return fieldError(fields.namedItem("contact"), "请输入有效的邮箱或手机号。");
+    return fieldError(fields.namedItem("contact"), copy("请输入有效的邮箱或手机号。", "Enter a valid email address or phone number."));
   }
-  if (!data.scene) return fieldError(fields.namedItem("scene"), "请选择一个使用场景。");
+  if (!data.scene) return fieldError(fields.namedItem("scene"), copy("请选择一个使用场景。", "Choose a use case."));
   saveButton.disabled = true;
   try {
     const saved = JSON.parse(localStorage.getItem("focuspomReservations") || "[]");
@@ -857,10 +878,10 @@ reserveForm.addEventListener("submit", (event) => {
     localStorage.setItem("focuspomReservations", JSON.stringify(saved));
     reserveForm.dataset.saved = "true";
     reserveStatus.classList.add("is-success");
-    reserveStatus.textContent = "试用意向已保存在此浏览器。";
-    saveButton.textContent = "完成";
+    reserveStatus.textContent = copy("试用意向已保存在此浏览器。", "Your interest is saved in this browser.");
+    saveButton.textContent = copy("完成", "Done");
   } catch {
-    reserveStatus.textContent = "浏览器暂时无法保存，请检查存储设置后重试。";
+    reserveStatus.textContent = copy("浏览器暂时无法保存，请检查存储设置后重试。", "Couldn’t save your details. Check your browser’s storage settings and try again.");
   } finally {
     saveButton.disabled = false;
     saveButton.focus();

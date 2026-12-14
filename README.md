@@ -6,7 +6,7 @@
 
 FocusPom 是一款番茄钟。选一件小事，专心做上几分钟，结束后就能看到这件事花了多少时间。
 
-这个仓库包含用 React 和 Vite 开发的产品官网、交互式计时模拟器和中文个人助手。网页支持桌面和手机浏览，打开就能试用。
+这个仓库包含用 React 和 Vite 开发的产品官网、交互式计时模拟器和双语个人助手。网页支持桌面和手机浏览。点击顶部语言按钮可在[中文](https://luminous-longma-4a916d.netlify.app/)与[英文](https://luminous-longma-4a916d.netlify.app/en/)之间切换，同一标签页内的计时、任务和统计会保留。
 
 <p align="center">
   <img src="./assets/app-focus.webp" width="22%" alt="手机应用的专注倒计时">
@@ -63,15 +63,15 @@ npm run dev
 
 | 模块 | 主要文件 |
 | --- | --- |
-| 页面与使用场景 | [index.html](./index.html) · [App.jsx](./src/App.jsx) |
+| 页面与使用场景 | [中文](./index.html) · [英文](./en/index.html) · [App.jsx](./src/App.jsx) |
 | 模拟器与记录 | [demo.js](./src/demo.js) · [simulator.mjs](./src/simulator.mjs) |
-| 问题匹配与上下文 | [assistant.mjs](./src/assistant.mjs) · [assistant-context.mjs](./src/assistant-context.mjs) |
+| 问题匹配与上下文 | [中文问答](./src/assistant.mjs) · [英文问答](./src/assistant-en.mjs) · [会话上下文](./src/assistant-context.mjs) |
 | 产品知识与周期计算 | [prd.mjs](./src/prd.mjs) · [product-guides.mjs](./src/product-guides.mjs) · [focus-cycles.mjs](./src/focus-cycles.mjs) |
 | 动态背景 | [WebGL 2](./src/section-scenery.js) · [着色器](./src/silk.frag) · [Canvas 备用实现](./src/light-currents.js) |
 
 ### 更新知识库
 
-助手在浏览器里匹配问题和产品回答，仓库自带[检索索引](./src/prd-index.json)。开发、测试和构建前会自动生成约 16 MB 的周期数据，浏览器按需读取。读取失败时，助手用同一公式在本地计算。
+助手在浏览器里匹配问题和产品回答，中英文页面共用模拟器数据和周期计算逻辑。中文助手还会使用[检索索引](./src/prd-index.json)。开发、测试和构建前会自动生成约 16 MB 的周期数据，浏览器按需读取。读取失败时，助手用同一公式在本地计算。
 
 只有从产品需求文档（PRD）重建索引时才需要 Python 3。把 `FocusPom-PRD.docx` 放到项目根目录，运行 `npm run knowledge`，再核对相关回答并运行 `npm test`。原始文档和完整副本 `src/prd-data.json` 仅保留在本地。
 

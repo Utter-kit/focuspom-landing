@@ -54,8 +54,11 @@ export function cycleRow({ focus, short, long, interval }) {
   return [focus, short, long, interval, work, untilLong, untilLong + long];
 }
 
-function formatCycle(row) {
+function formatCycle(row, language) {
   const [focus, short, long, interval, work, untilLong, full] = row;
+  if (language === "en") {
+    return `That’s ${full} minutes in all. Your ${interval} sessions of ${focus} minutes give you ${work} minutes of focus. With ${short}-minute breaks in between, your ${long}-minute long break starts at minute ${untilLong}.`;
+  }
   return `整组共 ${full} 分钟，其中专注 ${work} 分钟（${interval} 轮，每轮 ${focus} 分钟）。算上每次 ${short} 分钟的短休，第 ${untilLong} 分钟开始长休，再休息 ${long} 分钟就做完一组了。`;
 }
 
@@ -83,5 +86,7 @@ export async function resolveCycle(reply) {
     shards.delete(focus);
     row = cycleRow(reply.cycle);
   }
-  return { cycle: reply.cycle, platform: reply.platform, answer: formatCycle(row), next: "想比较另一种节奏，可以接着说「专注改成 30 分钟」或「每 3 轮长休」。" };
+  const next = reply.language === "en" ? "Try changing one setting, like “What about a 3-minute short break?”" :
+    "想比较另一种节奏，可以接着说「专注改成 30 分钟」或「每 3 轮长休」。";
+  return { cycle: reply.cycle, platform: reply.platform, answer: formatCycle(row, reply.language), next };
 }
