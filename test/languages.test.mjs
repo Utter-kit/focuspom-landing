@@ -29,9 +29,13 @@ test("both HTML entries expose the same controls, with reciprocal language links
   }
 });
 
-test("language control opens a closed CN and EN list with just the current page marked", () => {
+test("the language button and its accessible label show the current page language", () => {
   for (const [html, current] of [[zh, "CN"], [en, "EN"]]) {
-    assert.match(html, /<button [^>]*data-language aria-expanded="false" aria-controls="language-options"/);
+    const button = html.match(/<button ([^>]*data-language[^>]*)>(.*?)<\/button>/s);
+    assert.ok(button);
+    assert.match(button[1], /aria-expanded="false" aria-controls="language-options"/);
+    assert.equal(button[1].match(/aria-label="([A-Z]{2})/)?.[1], current);
+    assert.equal(button[2].replace(/<[^>]+>/g, "").trim(), current);
     const menu = html.match(/<nav [^>]*id="language-options"[^>]* hidden>(.*?)<\/nav>/s)?.[1];
     assert.ok(menu);
     const options = [...menu.matchAll(/<a href="([^"]+)" hreflang="([^"]+)"([^>]*)>([^<]*)<\/a>/g)];
