@@ -46,14 +46,6 @@
 }
 .language-options a:is(:hover, :focus-visible) { background: var(--ink-soft); }
 .language-options a:focus-visible { outline-offset: -2px; }
-.language-options [aria-current]::after {
-  content: "";
-  width: 6px;
-  height: 11px;
-  border: solid var(--accent);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
 @media (prefers-reduced-motion: no-preference) {
   .language-options { animation: language-in .16s ease-out; }
   @keyframes language-in {
