@@ -6,12 +6,12 @@
 
 FocusPom is a Pomodoro timer. Pick a small task, give it a few minutes of undivided attention, then see how much time you spent on it.
 
-This repository contains the React and Vite website, an interactive timer simulator, and a built-in assistant. The site works on desktop and mobile. The interface and assistant use Simplified Chinese.
+This repository contains the React and Vite website, an interactive timer simulator, and a built-in assistant. The live site works on desktop and mobile and uses Simplified Chinese. The previews below show the mobile app screens in English.
 
 <p align="center">
-  <img src="./assets/app-focus.webp" width="22%" alt="Focus timer in the mobile app">
-  <img src="./assets/app-tasks.webp" width="22%" alt="Today's tasks with estimated session counts">
-  <img src="./assets/app-stats.webp" width="22%" alt="Weekly focus time and breakdown by task">
+  <img src="./assets/app-focus-en.webp" width="22%" alt="Focus timer with 14 minutes and 20 seconds left in session 2 of 4">
+  <img src="./assets/app-tasks-en.webp" width="22%" alt="Today's tasks with Draft the product spec in progress">
+  <img src="./assets/app-stats-en.webp" width="22%" alt="Weekly stats showing 18 sessions and 7.5 hours of focus time">
 </p>
 
 ## Try a five-minute session
