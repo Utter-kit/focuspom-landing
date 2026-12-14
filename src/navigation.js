@@ -3,35 +3,67 @@ import { copy } from "./locale.mjs";
 const header = document.querySelector(".site-header");
 const menu = document.getElementById("site-menu");
 const trigger = header.querySelector(".menu-toggle");
+const languageButton = header.querySelector("[data-language]");
+const languageOptions = document.getElementById("language-options");
+const languageLinks = [...languageOptions.querySelectorAll("a")];
+const languageLink = languageOptions.querySelector("a:not([aria-current])");
+const otherPage = languageLink.pathname;
 const links = [...header.querySelectorAll("#site-navigation a")];
 const mobilePages = menu.querySelector(".menu-pages");
 mobilePages.append(...links.map((link) => link.cloneNode(true)));
 
-function setMenu(open, returnFocus = false) {
-  menu.hidden = !open;
-  trigger.setAttribute("aria-expanded", String(open));
-  trigger.setAttribute("aria-label", open ? copy("关闭菜单", "Close menu") : copy("打开菜单", "Open menu"));
-  if (returnFocus) trigger.focus({ preventScroll: true });
+// Only one header disclosure can be open at a time.
+const panels = new Map([[trigger, menu], [languageButton, languageOptions]]);
+let expanded = null;
+function showPanel(button, restoreFocus = false) {
+  const previous = expanded;
+  expanded = button;
+  for (const [control, panel] of panels) {
+    panel.hidden = control !== button;
+    control.setAttribute("aria-expanded", String(!panel.hidden));
+  }
+  trigger.setAttribute("aria-label", menu.hidden ? copy("打开菜单", "Open menu") : copy("关闭菜单", "Close menu"));
+  if (restoreFocus) previous?.focus({ preventScroll: true });
 }
 
-trigger.addEventListener("click", () => setMenu(menu.hidden));
-document.addEventListener("pointerdown", (event) => {
-  if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) setMenu(false);
-});
-document.addEventListener("focusin", (event) => {
-  if (!menu.hidden && !menu.contains(event.target) && event.target !== trigger) setMenu(false);
-});
-header.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !menu.hidden) {
-    event.preventDefault();
-    setMenu(false, true);
+for (const button of panels.keys()) {
+  button.addEventListener("click", () => showPanel(button === expanded ? null : button));
+}
+function dismissOutside(event) {
+  if (expanded && !expanded.contains(event.target) && !panels.get(expanded).contains(event.target)) {
+    showPanel(null);
   }
+}
+document.addEventListener("pointerdown", dismissOutside);
+document.addEventListener("focusin", dismissOutside);
+header.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && expanded) {
+    event.preventDefault();
+    showPanel(null, true);
+  }
+});
+languageButton.closest(".language-picker").addEventListener("keydown", (event) => {
+  const { key } = event;
+  if (key !== "ArrowDown" && key !== "ArrowUp") return;
+  event.preventDefault();
+  showPanel(languageButton);
+  const index = languageLinks.indexOf(event.target);
+  const offset = key === "ArrowDown" ? 1 : -1;
+  const next = index < 0 ? (offset === 1 ? 0 : -1) : (index + offset) % languageLinks.length;
+  languageLinks.at(next).focus({ preventScroll: true });
+});
+languageOptions.addEventListener("click", (event) => {
+  const option = event.target.closest("a");
+  if (!option) return;
+  if (option.hasAttribute("aria-current")) event.preventDefault();
+  else updateSection();
+  showPanel(null, true);
 });
 menu.addEventListener("click", (event) => {
   const link = event.target.closest("a[href^='#']");
   if (link) {
     const heading = document.querySelector(link.hash)?.querySelector("h2");
-    setMenu(false);
+    showPanel(null);
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
@@ -39,11 +71,8 @@ menu.addEventListener("click", (event) => {
   }
 });
 matchMedia("(max-width: 760px)").addEventListener("change", () => {
-  if (!menu.hidden) setMenu(false, true);
+  if (expanded) showPanel(null, true);
 });
-
-const languageLink = header.querySelector("[data-language]");
-const otherPage = languageLink.pathname;
 
 const allLinks = header.querySelectorAll("[data-nav]");
 const sections = links.map((link) => document.querySelector(link.hash));
@@ -79,7 +108,6 @@ window.addEventListener("scroll", queueSectionUpdate, { passive: true });
 window.addEventListener("resize", queueSectionUpdate);
 document.addEventListener("toggle", queueSectionUpdate, true);
 queueSectionUpdate();
-languageLink.addEventListener("click", updateSection);
 // A cached document may still hold the timer state from before the language switch.
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();

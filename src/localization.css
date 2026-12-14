@@ -1,4 +1,5 @@
-.site-header .language-link {
+.language-picker { position: relative; }
+.language-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6,18 +7,60 @@
   min-height: 44px;
   min-width: 44px;
   padding-inline: 6px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
   font-size: 14px;
   font-weight: 600;
   border-radius: 22px;
+  cursor: pointer;
   transition: color .18s ease, background-color .18s ease;
 }
-.language-link svg { flex-shrink: 0; }
-.assistant-short { display: none; }
-.site-header .language-link:is(:hover, :focus-visible) {
+.language-toggle svg { flex: none; }
+.language-toggle:is(:hover, :focus-visible, [aria-expanded="true"]) {
   color: var(--text);
   background: var(--ink-soft);
 }
+.language-options {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 110px;
+  padding: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  box-shadow: 0 12px 36px #03081045;
+}
+.language-options a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.language-options a:is(:hover, :focus-visible) { background: var(--ink-soft); }
+.language-options a:focus-visible { outline-offset: -2px; }
+.language-options [aria-current]::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .language-options { animation: language-in .16s ease-out; }
+  @keyframes language-in {
+    from { opacity: 0; transform: translate(-50%, -5px); }
+  }
+}
+.assistant-short { display: none; }
 .header-actions, .site-header [data-nav] { white-space: nowrap; }
 .phone-frame { scroll-margin-bottom: 10px; }
 .phone-frame .phone-task {
@@ -69,8 +112,8 @@ html:lang(en) .chat-panel .quick-prompts button { padding-inline: 11px; }
 }
 @media (max-width: 480px) {
   .site-header .header-actions { gap: 3px; }
-  .site-header .language-link { padding-inline: 3px; font-size: 13px; gap: 4px; }
-  .site-header .language-link svg { width: 16px; }
+  .language-toggle { padding-inline: 3px; font-size: 13px; gap: 4px; }
+  .language-toggle svg { width: 16px; }
   .site-header .assistant-trigger { padding-inline: 12px; }
   .assistant-long { display: none; }
   .assistant-short { display: inline; }
@@ -81,7 +124,7 @@ html:lang(en) .chat-panel .quick-prompts button { padding-inline: 11px; }
 @media (max-width: 365px) {
   .site-header { gap: 3px; }
   .site-header .brand { gap: 6px; }
-  .site-header .language-link svg, .site-header .assistant-trigger svg { display: none; }
+  .site-header .assistant-trigger svg { display: none; }
   .site-header .assistant-trigger { font-size: 14px; }
   html:lang(en) .scene-choices span { font-size: 14px; padding-inline: 9px; }
   html:lang(en) .chip { padding-inline: 10px; }

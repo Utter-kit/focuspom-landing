@@ -46,10 +46,17 @@
       </nav>
       <div class="header-actions">
         <button class="header-reserve" type="button" data-open-reserve>App trial</button>
-        <a class="language-link" data-language href="/" lang="zh-CN" hreflang="zh-CN" aria-label="切换至简体中文" title="简体中文">
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
-          中文
-        </a>
+        <div class="language-picker">
+          <button class="language-toggle" type="button" data-language aria-expanded="false" aria-controls="language-options"
+            aria-label="CN, choose language. English selected">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+            CN
+          </button>
+          <nav class="language-options" id="language-options" aria-label="Language" hidden>
+            <a href="/" hreflang="zh-CN" title="Simplified Chinese">CN</a>
+            <a href="/en/" hreflang="en" title="English" aria-current="page">EN</a>
+          </nav>
+        </div>
         <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span></button>
         <button class="solid-btn assistant-trigger" aria-label="AI Assistant" type="button" data-open-chat aria-haspopup="dialog" aria-controls="assistant-panel">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-8 8h-1l-5.8 2 1.1-4.2a8 8 0 1 1 13.7-5.8Z"/><path d="M9 10.5h6M9 13.5h3.5"/></svg>

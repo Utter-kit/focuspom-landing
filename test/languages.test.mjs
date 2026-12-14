@@ -13,8 +13,6 @@ const simulator = () => loadSimulator([{ id: 1, name: "Read two pages", total: 1
 test("both HTML entries expose the same controls, with reciprocal language links and localized images", () => {
   assert.match(zh, /<html lang="zh-CN">/);
   assert.match(en, /<html lang="en">/);
-  assert.match(zh, /data-language href="\/en\/"/);
-  assert.match(en, /data-language href="\/"/);
   for (const html of [zh, en]) {
     assert.match(html, /rel="alternate" hreflang="zh-CN"/);
     assert.match(html, /rel="alternate" hreflang="en"/);
@@ -24,10 +22,23 @@ test("both HTML entries expose the same controls, with reciprocal language links
   }
   const hooks = html => html.match(/\b(?:id|name|data-(?!ask)[\w-]+)="[^"]*"/g);
   assert.deepEqual(hooks(en), hooks(zh));
-  assert.doesNotMatch(en.replace(/<a class="language-link".*?<\/a>/s, ""), /\p{Script=Han}/u);
+  assert.doesNotMatch(en, /\p{Script=Han}/u);
   for (const screen of ["focus", "tasks", "stats"]) {
     assert(en.includes("app-" + screen + "-en.webp"));
     assert(zh.includes("app-" + screen + ".webp"));
+  }
+});
+
+test("language control opens a closed CN and EN list with just the current page marked", () => {
+  for (const [html, current] of [[zh, "CN"], [en, "EN"]]) {
+    assert.match(html, /<button [^>]*data-language aria-expanded="false" aria-controls="language-options"/);
+    const menu = html.match(/<nav [^>]*id="language-options"[^>]* hidden>(.*?)<\/nav>/s)?.[1];
+    assert.ok(menu);
+    const options = [...menu.matchAll(/<a href="([^"]+)" hreflang="([^"]+)"([^>]*)>([^<]*)<\/a>/g)];
+    assert.deepEqual(options.map(([, href, lang, , text]) => [href, lang, text]), [
+      ["/", "zh-CN", "CN"], ["/en/", "en", "EN"],
+    ]);
+    assert.deepEqual(options.filter(option => option[3].includes('aria-current="page"')).map(option => option[4]), [current]);
   }
 });
 
