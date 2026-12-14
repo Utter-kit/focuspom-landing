@@ -1,0 +1,151 @@
+html:has(.chat-panel[open], .modal-backdrop[open]) { overflow: hidden; }
+
+dialog.chat-panel, dialog.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(500px, calc(100% - 32px));
+  height: fit-content;
+  max-width: none;
+  max-height: calc(var(--dialog-height, 100dvh) - 40px);
+  padding: 0;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface-strong);
+  box-shadow: 0 24px 80px rgb(22 28 33 / 24%);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.chat-panel {
+  inset: auto 0 var(--dialog-bottom, 0px) auto;
+  margin: 0;
+  width: min(420px, 100%);
+  height: var(--dialog-height, 100dvh);
+  max-height: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: -12px 0 48px rgb(15 25 32 / 13%);
+}
+dialog.chat-panel:not([open]), dialog.modal-backdrop:not([open]) { display: none; }
+dialog.chat-panel[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog.chat-panel::backdrop, dialog.modal-backdrop::backdrop {
+  background: rgb(15 25 32 / 54%);
+}
+dialog.chat-panel::backdrop { background: rgb(15 25 32 / 32%); }
+body:has(dialog.modal-backdrop[open]) dialog.chat-panel[open] { visibility: hidden; }
+.chat-panel[open] .chat-head, .modal-backdrop[open] .modal-head {
+  padding: 20px 24px 12px;
+  border: 0;
+  align-items: center;
+}
+.chat-panel .chat-head strong, .reserve-modal .modal-head h2 {
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.chat-panel .chat-head button, .reserve-modal .modal-head button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 400;
+  background: var(--ink-soft);
+  border-color: transparent;
+}
+.chat-panel .chat-body {
+  min-height: 0;
+  flex: 1;
+  padding: 24px;
+  gap: 12px;
+  overscroll-behavior: contain;
+}
+.chat-panel[open] .chat-head {
+  flex: none;
+  padding-block: max(16px, env(safe-area-inset-top)) 16px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-panel .chat-head strong { font-size: 22px; }
+.chat-panel .message {
+  max-width: 90%;
+  line-height: 1.65;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.chat-panel .message.bot { background: var(--ink-soft); }
+.chat-panel .message.user { background: var(--text); color: var(--surface); }
+.chat-panel .quick-prompts button { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+.chat-panel .chat-form { padding: 16px 24px 22px; }
+.chat-panel .chat-form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.chat-form input, .reserve-form :is(input, select, textarea) { font-size: 16px; }
+.chat-panel .chat-form button, .chat-panel .chat-inline-action {
+  background: var(--text);
+  color: var(--surface);
+  min-height: 44px;
+}
+.chat-panel .chat-form button:disabled { opacity: .36; cursor: default; }
+.chat-panel .chat-inline-action { flex-shrink: 0; }
+.modal-backdrop .reserve-modal {
+  width: 100%;
+  max-height: none;
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+  overflow: visible;
+}
+.reserve-note { margin: 0 24px; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.reserve-form label { font-weight: 600; color: var(--text); }
+.reserve-form textarea { min-height: 66px; }
+.reserve-form [aria-invalid="true"] { border-color: var(--accent-dark); }
+.reserve-form .form-status { min-height: 0; font-size: 15px; font-weight: 550; }
+.reserve-form .form-status:empty { display: none; }
+.reserve-form[data-saved] > label,
+.reserve-form[data-saved] .form-grid,
+.reserve-form[data-saved] .modal-actions [data-close-reserve],
+.reserve-modal:has(.reserve-form[data-saved]) .reserve-note { display: none; }
+.reserve-form[data-saved] .form-status { color: var(--text); }
+.reserve-form[data-saved] .form-status::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  background: color-mix(in srgb, var(--green) 16%, var(--surface));
+  color: var(--text);
+  border-radius: 50%;
+}
+:is(.chat-panel, .modal-backdrop) button:active:not(:disabled) { transform: scale(.97); }
+@media (max-width: 640px) {
+  dialog.modal-backdrop {
+    inset: auto 0 var(--dialog-bottom, 0px);
+    width: 100%;
+    max-height: calc(var(--dialog-height, 100dvh) - 12px);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 23px 23px 0 0;
+  }
+  .modal-backdrop[open] .modal-head { padding: 16px 18px 10px; }
+  .chat-panel[open] .chat-head, .chat-panel .chat-body, .chat-panel .chat-form { padding-inline: 18px; }
+  .reserve-note { margin-inline: 18px; }
+  .reserve-form { gap: 12px; padding: 12px 18px 18px; }
+  .reserve-form .modal-actions { display: flex; flex-direction: row; }
+  .reserve-form .modal-actions .solid-btn { flex: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.chat-panel[open] { animation: enter-assistant .22s ease-out; }
+  @keyframes enter-assistant { from { transform: translateX(100%); } }
+  dialog.modal-backdrop[open] { animation: enter-dialog .19s ease-out; }
+  @keyframes enter-dialog { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0; } }
+}

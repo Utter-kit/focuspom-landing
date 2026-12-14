@@ -1,5 +1,10 @@
 {
   "scripts": {
+    "knowledge": "node scripts/build-knowledge.mjs",
+    "predev": "npm run knowledge",
+    "prebuild": "npm run knowledge",
+    "pretest": "npm run knowledge",
+    "test": "node --test test/*.mjs codex-test.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1"

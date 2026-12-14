@@ -1,0 +1,116 @@
+const header = document.querySelector(".site-header");
+const menu = document.getElementById("site-menu");
+const trigger = header.querySelector(".menu-toggle");
+const links = [...header.querySelectorAll("#site-navigation a")];
+const mobilePages = menu.querySelector(".menu-pages");
+mobilePages.append(...links.map((link) => link.cloneNode(true)));
+
+function setMenu(open, returnFocus = false) {
+  menu.hidden = !open;
+  trigger.setAttribute("aria-expanded", String(open));
+  trigger.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+  if (returnFocus) trigger.focus({ preventScroll: true });
+}
+
+trigger.addEventListener("click", () => setMenu(menu.hidden));
+document.addEventListener("pointerdown", (event) => {
+  if (!menu.hidden && !menu.contains(event.target) && !trigger.contains(event.target)) setMenu(false);
+});
+document.addEventListener("focusin", (event) => {
+  if (!menu.hidden && !menu.contains(event.target) && event.target !== trigger) setMenu(false);
+});
+header.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !menu.hidden) {
+    event.preventDefault();
+    setMenu(false, true);
+  }
+});
+menu.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href^='#']");
+  if (link) {
+    const heading = document.querySelector(link.hash)?.querySelector("h2");
+    setMenu(false);
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+});
+matchMedia("(max-width: 760px)").addEventListener("change", () => {
+  if (!menu.hidden) setMenu(false, true);
+});
+
+const allLinks = header.querySelectorAll("[data-nav]");
+const sections = links.map((link) => document.querySelector(link.hash));
+let current;
+let frame = 0;
+function updateSection() {
+  frame = 0;
+  header.classList.toggle("over-hero", scrollY < 16);
+  const threshold = header.offsetHeight + innerHeight * .2;
+  const atBottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+  const active = atBottom ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= threshold);
+  if (active === current) return;
+  current = active;
+  allLinks.forEach((link) => {
+    const selected = link.hash.slice(1) === active?.id;
+    link.classList.toggle("is-active", selected);
+    if (selected) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+function queueSectionUpdate() {
+  if (!frame) frame = requestAnimationFrame(updateSection);
+}
+window.addEventListener("scroll", queueSectionUpdate, { passive: true });
+window.addEventListener("resize", queueSectionUpdate);
+queueSectionUpdate();
+
+function openLinkedDetails() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (!(target instanceof HTMLDetailsElement)) return;
+  for (let detail = target; detail; detail = detail.parentElement?.closest("details")) detail.open = true;
+}
+window.addEventListener("hashchange", openLinkedDetails);
+openLinkedDetails();
+
+function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function savePreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Keep this visit's selection when storage is unavailable. */ }
+}
+const root = document.documentElement;
+const motionToggle = menu.querySelector("[data-motion-toggle]");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let motionPreference = readPreference("focuspomMotion");
+function syncMotion() {
+  const playing = motionPreference === "always-play" || (motionPreference !== "paused" && !reduceMotion.matches);
+  root.dataset.motion = playing ? "playing" : "paused";
+  motionToggle.setAttribute("aria-checked", String(playing));
+}
+motionToggle.addEventListener("click", () => {
+  if (root.dataset.motion === "playing") motionPreference = "paused";
+  else motionPreference = reduceMotion.matches ? "always-play" : "playing";
+  savePreference("focuspomMotion", motionPreference);
+  syncMotion();
+});
+reduceMotion.addEventListener("change", syncMotion);
+syncMotion();
+
+const themeToggle = menu.querySelector("[data-theme-toggle]");
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const savedTheme = readPreference("focuspomTheme");
+if (savedTheme === "light" || savedTheme === "dark") root.dataset.theme = savedTheme;
+function syncTheme() {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+  root.dataset.colorScheme = dark ? "dark" : "light";
+  themeToggle.setAttribute("aria-checked", String(dark));
+}
+themeToggle.addEventListener("click", () => {
+  root.dataset.theme = themeToggle.getAttribute("aria-checked") === "true" ? "light" : "dark";
+  savePreference("focuspomTheme", root.dataset.theme);
+  syncTheme();
+});
+systemDark.addEventListener("change", syncTheme);
+syncTheme();

@@ -3,6 +3,11 @@
   publish = "dist"
 
 [[redirects]]
+  from = "/knowledge/*"
+  to = "/knowledge-unavailable.txt"
+  status = 404
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

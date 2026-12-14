@@ -1,21 +1,451 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#061018" />
-    <title>FocusPom - Roman Tech Landscape</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FocusPom - iOS 专注番茄钟</title>
     <meta
       name="description"
-      content="FocusPom 的 React + Vite 动态官网，融合罗马衬线字体、风景大片和科技光效。"
+      content="FocusPom 是一款面向知识工作者的 iOS 番茄专注工具，支持任务联动、专注统计、深色模式和完成提醒。"
     />
+    <meta name="theme-color" content="#0a1018" />
+    <meta property="og:title" content="FocusPom - iOS 专注番茄钟" />
+    <meta
+      property="og:description"
+      content="把专注计时、任务进度、统计复盘和系统提醒放进一个清爽的 iOS 工作流。"
+    />
+    <meta property="og:image" content="./assets/focuspom-overview.png" />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2312d6d0'/%3E%3Cpath d='M19 15h29v8H30v9h15v8H30v14H19z' fill='%23050b10'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a1018'/%3E%3Cpath d='M51 21A22 22 0 1 1 37 11' stroke='%23ff6b4a' stroke-width='7' fill='none'/%3E%3Cpath d='M32 32L45 14' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
     />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <link rel="stylesheet" href="./src/scenery.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <a class="skip-link" href="#top">跳到主要内容</a>
+
+    <header class="site-header over-hero">
+      <a class="brand" href="#top" aria-label="FocusPom 首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          <strong>FocusPom</strong>
+        </span>
+      </a>
+      <nav id="site-navigation" class="nav-links" aria-label="主导航">
+          <a href="#guide" data-nav>使用场景</a>
+          <a href="#features" data-nav>功能</a>
+          <a href="#stats" data-nav>统计</a>
+          <a href="#faq" data-nav>常见问题</a>
+      </nav>
+      <div class="header-actions">
+        <button class="header-reserve" type="button" data-open-reserve>预约试用</button>
+        <button class="menu-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-menu"><span></span><span></span></button>
+        <button class="solid-btn assistant-trigger" type="button" data-open-chat aria-haspopup="dialog" aria-controls="assistant-panel">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8 8 0 0 1-8 8h-1l-5.8 2 1.1-4.2a8 8 0 1 1 13.7-5.8Z"/><path d="M9 10.5h6M9 13.5h3.5"/></svg>
+          AI 助手
+        </button>
+      </div>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-pages" aria-label="页面导航"></nav>
+        <div class="nav-tools">
+          <button class="menu-reserve" type="button" data-open-reserve>预约试用</button>
+          <button data-motion-toggle type="button" role="switch" aria-checked="true">流动背景
+            <span class="menu-switch" aria-hidden="true"></span>
+          </button>
+          <button type="button" data-theme-toggle role="switch" aria-checked="false">深色外观
+            <span class="menu-switch" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="silk-field" aria-hidden="true"></div>
+    <main id="top">
+      <section class="hero" data-light-scene="hero" id="demo" aria-labelledby="heroTitle">
+        <div class="hero-copy reveal">
+          <h1 id="heroTitle">给一件事，<br />留出 <em id="heroMinutes">5</em> 分钟。</h1>
+          <p class="hero-text">iPhone 番茄钟，记下每一轮专注。</p>
+          <div class="hero-actions">
+            <button class="solid-btn big" type="button" data-try-timer>体验计时</button>
+            <a class="guide-link" href="#guide">选择任务 <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="FocusPom 交互演示">
+          <div class="phone-frame" id="phoneDemo" tabindex="-1" aria-label="专注计时模拟器">
+            <div class="dynamic-island" id="dynamicIsland" aria-hidden="true">
+              <span class="island-dot"></span>
+              <span class="island-time" id="islandTime">5:00</span>
+              <span class="island-label" id="islandLabel">专注中</span>
+            </div>
+            <div class="phone-screen">
+              <header class="phone-top">
+                <span class="session-badge" id="sessionBadge">第 1 轮，共 4 轮</span>
+                <span class="phone-task" id="phoneTask">读两页并记下要点 0/1</span>
+              </header>
+
+              <div class="phone-views">
+                <section class="phone-view is-active" data-view="focus" aria-label="专注页">
+                  <p class="timer-label" id="timerLabel">待开始</p>
+                  <div class="timer-ring-wrap">
+                    <svg class="timer-ring" viewBox="0 0 280 280" aria-hidden="true">
+                      <circle class="ring-track" cx="140" cy="140" r="132" />
+                      <circle class="ring-progress" id="ringProgress" cx="140" cy="140" r="132" />
+                      <circle class="ring-paused" id="ringPaused" cx="140" cy="140" r="132" />
+                    </svg>
+                    <div class="timer-display" id="timerDisplay" role="timer">5:00</div>
+                  </div>
+                  <div class="duration-picker" id="durationPicker" role="group" aria-label="选择本轮专注时长">
+                    <button type="button" data-minutes="5" aria-pressed="true">5 分钟</button>
+                    <button type="button" data-minutes="10" aria-pressed="false">10 分钟</button>
+                  </div>
+                  <p class="timer-hint" id="timerHint" hidden></p>
+                  <div class="phone-actions" id="phoneActions">
+                    <button class="phone-primary" type="button" id="btnPrimary">开始专注</button>
+                    <div class="phone-secondary-row" id="secondaryRow" hidden>
+                      <button class="phone-secondary" type="button" id="btnPause">暂停</button>
+                      <button class="phone-secondary danger" type="button" id="btnSkip">跳过</button>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="phone-view" data-view="tasks" aria-label="任务页" hidden>
+                  <div class="view-head">
+                    <h3>任务</h3>
+                    <button class="icon-btn" type="button" id="btnAddTask" aria-label="添加任务">+</button>
+                  </div>
+                  <form class="task-composer" id="taskComposer" hidden>
+                    <input id="taskNameInput" type="text" aria-label="任务名称" placeholder="输入任务名称" maxlength="18" />
+                    <button type="submit">添加</button>
+                  </form>
+                  <ul class="task-list" id="taskList"></ul>
+                  <p class="empty-hint" id="taskEmpty">还没有任务</p>
+                </section>
+
+                <section class="phone-view" data-view="stats" aria-label="统计页" hidden>
+                  <div class="view-head">
+                    <h3>统计</h3>
+                    <div class="filter-chips" id="statsFilters">
+                      <button type="button" class="chip is-active" data-range="week">周</button>
+                      <button type="button" class="chip" data-range="month">月</button>
+                      <button type="button" class="chip" data-range="year">年</button>
+                    </div>
+                  </div>
+                  <div class="stats-summary">
+                    <div>
+                      <span>完成轮数</span>
+                      <strong id="statsTotal">0</strong>
+                    </div>
+                    <div>
+                      <span>专注时长</span>
+                      <strong id="statsMinutes">0 分钟</strong>
+                    </div>
+                  </div>
+                  <p id="statsEmpty" class="empty-hint">完成第一轮后，这里会显示专注记录。</p>
+                  <div class="bar-chart" id="barChart" role="img" aria-label="专注分布"></div>
+                </section>
+
+                <section class="phone-view" data-view="settings" aria-label="设置页" hidden>
+                  <div class="view-head"><h3>设置</h3></div>
+                  <ul class="settings-list">
+                    <li>
+                      <label for="focusDuration" id="durationLabel">专注时长</label>
+                      <select id="focusDuration">
+                        <option value="5">5 分钟</option>
+                        <option value="10">10 分钟</option>
+                      </select>
+                    </li>
+                    <li>
+                      <span>短休息</span>
+                      <strong>1 分钟</strong>
+                    </li>
+                    <li>
+                      <span>长休息</span>
+                      <strong>5 分钟</strong>
+                    </li>
+                    <li class="toggle-row">
+                      <span id="live-label">实时活动</span>
+                      <button class="toggle" type="button" data-toggle="liveActivity" aria-labelledby="live-label" aria-pressed="true">
+                        <span class="toggle-knob"></span>
+                      </button>
+                    </li>
+                    <li class="toggle-row">
+                      <span id="notify-label">结束提醒</span>
+                      <button class="toggle" type="button" data-toggle="notifications" aria-labelledby="notify-label" aria-pressed="true">
+                        <span class="toggle-knob"></span>
+                      </button>
+                    </li>
+                  </ul>
+                </section>
+              </div>
+
+              <nav class="phone-tabs" aria-label="App 底部导航">
+                <button type="button" class="tab is-active" data-tab="focus">
+                  <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.3 1.8"/></svg>
+                  <span>专注</span>
+                </button>
+                <button type="button" class="tab" data-tab="tasks">
+                  <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3.5 8 1.5 1.5 3-3M11 8h9M4 15h3m4 0h9"/></svg>
+                  <span>任务</span>
+                </button>
+                <button type="button" class="tab" data-tab="stats">
+                  <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19.5h16M6.5 16v-5m5.5 5V5m5.5 11V8"/></svg>
+                  <span>统计</span>
+                </button>
+                <button type="button" class="tab" data-tab="settings">
+                  <svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h6m5 0h5M4 17h3m5 0h8"/><circle cx="12.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg>
+                  <span>设置</span>
+                </button>
+              </nav>
+            </div>
+
+            <div class="complete-overlay" id="completeOverlay" role="dialog" aria-labelledby="complete-title" hidden>
+              <div class="complete-sheet">
+                <p class="complete-title" id="complete-title">专注完成</p>
+                <p class="complete-meta" id="completeMeta">第 1 轮 · 5 分钟</p>
+                <button class="phone-primary" type="button" id="btnBreak">开始休息</button>
+                <button class="phone-secondary" type="button" id="btnNext">开始下一轮</button>
+                <button class="record-link" type="button" id="btnViewRecords">查看统计</button>
+              </div>
+            </div>
+
+            <div class="skip-dialog" id="skipDialog" role="alertdialog" aria-labelledby="skip-title" hidden>
+              <div class="skip-sheet">
+                <p class="skip-title" id="skip-title">跳过当前专注？</p>
+                <p class="skip-desc">本轮不会计入统计。</p>
+                <button class="phone-secondary danger" type="button" id="btnConfirmSkip">确认跳过</button>
+                <button class="phone-secondary" type="button" id="btnCancelSkip">继续专注</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <div class="scenic-band" data-light-scene="guide">
+        <section class="section field-guide" id="guide" aria-labelledby="guide-title">
+          <div id="root"></div>
+        </section>
+      </div>
+
+      <div class="scenic-band" data-light-scene="gallery">
+        <section class="section product-gallery" id="features" aria-labelledby="features-title">
+          <div class="gallery-copy reveal">
+            <h2 id="features-title">每一轮，都有记录。</h2>
+            <a class="gallery-original" href="./assets/focuspom-prototype-full.png" target="_blank" rel="noopener">查看完整界面 <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="screen-gallery" id="screen-gallery">
+            <button type="button" class="screen-preview" data-demo-view="focus" aria-label="体验专注计时">
+              <img src="./assets/app-focus.webp" loading="lazy" width="478" height="1004" alt="" />
+              <span>专注计时 <i aria-hidden="true">↗</i></span>
+            </button>
+            <button type="button" class="screen-preview" data-demo-view="tasks" aria-label="体验任务管理">
+              <img src="./assets/app-tasks.webp" loading="lazy" width="478" height="1004" alt="" />
+              <span>任务管理 <i aria-hidden="true">↗</i></span>
+            </button>
+            <button type="button" class="screen-preview" data-demo-view="stats" aria-label="体验专注统计">
+              <img src="./assets/app-stats.webp" loading="lazy" width="478" height="1004" alt="" />
+              <span>专注统计 <i aria-hidden="true">↗</i></span>
+            </button>
+          </div>
+          <div class="gallery-arrows" role="group" aria-label="浏览功能预览">
+            <button type="button" data-slide="-1" aria-label="上一张预览" aria-controls="screen-gallery" disabled>←</button>
+            <button type="button" data-slide="1" aria-label="下一张预览" aria-controls="screen-gallery">→</button>
+          </div>
+        </section>
+
+        <details class="section state-explorer" id="states">
+          <summary>探索计时状态</summary>
+          <div class="state-layout">
+            <div class="state-cards reveal" id="stateCards">
+              <button type="button" class="state-card is-active" data-state="idle">
+                <span class="state-dot idle"></span>
+                <strong>待开始</strong>
+              </button>
+              <button type="button" class="state-card" data-state="running">
+                <span class="state-dot focus"></span>
+                <strong>专注中</strong>
+              </button>
+              <button type="button" class="state-card" data-state="paused">
+                <span class="state-dot paused"></span>
+                <strong>已暂停</strong>
+              </button>
+              <button type="button" class="state-card" data-state="shortBreak">
+                <span class="state-dot short"></span>
+                <strong>短休息</strong>
+              </button>
+              <button type="button" class="state-card" data-state="longBreak">
+                <span class="state-dot long"></span>
+                <strong>长休息</strong>
+              </button>
+              <button type="button" class="state-card" data-state="complete">
+                <span class="state-dot complete"></span>
+                <strong>会话完成</strong>
+              </button>
+            </div>
+            <div class="state-preview reveal">
+              <div class="mini-ring idle" id="previewRing">
+                <span id="previewTime">5:00</span>
+              </div>
+              <p id="previewLabel">待开始</p>
+              <button type="button" class="preview-try" id="tryState">体验此状态 <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <details class="palette-picker" id="design">
+            <summary>主题配色</summary>
+            <div class="token-swatches" role="group" aria-label="选择主题配色">
+              <button type="button" class="swatch is-active" data-swatch="accent" style="--swatch: #ff6b4a" aria-pressed="true"><span>珊瑚橙</span></button>
+              <button type="button" class="swatch" data-swatch="green" style="--swatch: #34c759" aria-pressed="false"><span>草木绿</span></button>
+              <button type="button" class="swatch" data-swatch="blue" style="--swatch: #007aff" aria-pressed="false"><span>湖蓝</span></button>
+            </div>
+          </details>
+        </details>
+      </div>
+
+      <div class="scenic-band" data-light-scene="stats">
+        <section class="section stats-section" id="stats">
+          <div class="section-heading reveal">
+            <h2>专注趋势</h2>
+          </div>
+          <div class="stats-panel reveal">
+            <div class="stats-controls">
+              <div class="filter-chips large" id="pageStatsFilters">
+                <button type="button" class="chip is-active" data-range="week">周</button>
+                <button type="button" class="chip" data-range="month">月</button>
+                <button type="button" class="chip" data-range="year">年</button>
+              </div>
+              <label class="range-slider">
+                模拟完成率
+                <input type="range" id="intensitySlider" min="20" max="100" value="68" />
+              </label>
+            </div>
+            <div class="stats-visual">
+              <div class="donut-wrap">
+                <svg class="donut-chart" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="donut-track" cx="60" cy="60" r="48" />
+                  <circle class="donut-fill" id="donutFill" cx="60" cy="60" r="48" />
+                </svg>
+                <div class="donut-center">
+                  <strong id="donutValue">68%</strong>
+                  <span>完成率</span>
+                </div>
+              </div>
+              <div class="page-bar-chart" id="pageBarChart" role="img" aria-label="专注分布"></div>
+            </div>
+            <div class="stats-foot">
+              <div>
+                <span>总番茄</span>
+                <strong id="pageStatsTotal">47</strong>
+              </div>
+              <div>
+                <span>较上期</span>
+                <strong class="trend-up" id="pageStatsTrend">+8%</strong>
+              </div>
+              <div>
+                <span>最长连续</span>
+                <strong id="pageStatsStreak">6 天</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="scenic-band" data-light-scene="faq">
+        <section class="section faq" id="faq">
+          <div class="section-heading compact reveal"><h2>常见问题</h2></div>
+          <div class="faq-list reveal">
+            <details id="details" name="faq">
+              <summary>手机 App 支持哪些设备？</summary>
+              <p>当前版本面向 iOS / iPadOS 26.5 及以上的 iPhone 和 iPad。网页演示可以直接在浏览器里体验。</p>
+            </details>
+            <details name="faq">
+              <summary>专注和休息各有多久？</summary>
+              <p>网页模拟器可选 5 或 10 分钟专注，短休 1 分钟，每四轮长休 5 分钟。手机 App 默认每轮专注 25 分钟。</p>
+            </details>
+            <details name="faq">
+              <summary>中途被打断怎么办？</summary>
+              <p>点「暂停」保留进度，回来后继续。跳过的轮次不计入统计。</p>
+            </details>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <footer class="site-footer" data-light-scene="footer">
+      <strong>FocusPom</strong>
+      <a href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
+    </footer>
+
+    <dialog class="chat-panel" id="assistant-panel" aria-labelledby="assistant-title">
+      <div class="chat-head">
+        <strong id="assistant-title">AI 助手</strong>
+        <button type="button" data-close-chat aria-label="关闭 AI 助手">×</button>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="message bot">想先专注 5 分钟，还是看看今天的进度？</div>
+        <div class="quick-prompts" aria-label="快捷问题">
+          <button type="button" data-ask="我这轮还剩多久？">本轮进度</button>
+          <button type="button" data-ask="今天完成了几轮？">今日统计</button>
+          <button type="button" data-ask="只有 5 分钟怎么安排？">安排 5 分钟</button>
+        </div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <label for="chatInput">输入问题</label>
+        <div>
+          <input id="chatInput" type="text" autocomplete="off" enterkeyhint="send" placeholder="试试问「我正在做哪项任务？」" autofocus />
+          <button type="submit">发送</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal-backdrop" data-reserve-modal aria-labelledby="reserveTitle">
+      <section class="reserve-modal">
+        <div class="modal-head">
+          <div>
+            <h2 id="reserveTitle">预约试用</h2>
+          </div>
+          <button type="button" data-close-reserve aria-label="关闭预约弹窗">×</button>
+        </div>
+        <p class="reserve-note">资料仅保存在当前浏览器。</p>
+        <form class="reserve-form" id="reserveForm">
+          <div class="form-grid">
+            <label>
+              姓名
+              <input name="name" type="text" autocomplete="name" required />
+            </label>
+            <label>
+              联系方式
+              <input name="contact" type="text" autocomplete="email" placeholder="邮箱或手机号" required />
+            </label>
+          </div>
+          <label>
+            使用场景
+            <select name="scene" required>
+              <option value="">请选择</option>
+              <option>备考学习</option>
+              <option>编程开发</option>
+              <option>写作创作</option>
+              <option>产品设计</option>
+              <option>团队效率</option>
+            </select>
+          </label>
+          <label>
+            备注（选填）
+            <textarea name="note" rows="2"></textarea>
+          </label>
+          <div class="form-status" id="reserveStatus" role="status"></div>
+          <div class="modal-actions">
+            <button class="ghost-btn" type="button" data-close-reserve>取消</button>
+            <button class="solid-btn" type="submit">保存预约</button>
+          </div>
+        </form>
+      </section>
+    </dialog>
+
+    <div class="confetti-root" id="confettiRoot" aria-hidden="true"></div>
+
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,167 @@
+.phone-frame button, .state-card, .preview-try, .chip, .swatch {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.phone-frame .session-badge, .phone-frame .phone-task, .phone-frame .timer-hint { font-size: 13px; }
+.phone-frame .tab { min-height: 44px; gap: 3px; font-size: 12px; }
+.phone-frame .tab-icon {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.phone-frame .tab.is-active { color: var(--accent-dark); }
+.phone-frame .timer-display {
+  font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+
+.phone-frame .phone-actions,
+.phone-actions .phone-secondary-row {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+
+.phone-actions .phone-secondary-row { flex: 1; min-width: 0; }
+.phone-actions button { flex: 1; min-width: 0; }
+.phone-frame .phone-primary,
+.phone-frame .phone-secondary {
+  min-height: 42px;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.phone-frame .phone-primary,
+.phone-actions #btnPause {
+  background: color-mix(in srgb, var(--accent) 85%, #f1bd98);
+  color: #201511;
+}
+
+.phone-actions #btnSkip { color: var(--text); }
+.phone-frame .phone-primary:active, .phone-frame .phone-secondary:active,
+.phone-frame .tab:active, .preview-try:active { transform: scale(.97); }
+.phone-frame button:focus-visible, .phone-frame input:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 1px;
+}
+
+.phone-frame .ring-progress { transition: stroke-dashoffset 240ms linear, stroke 240ms ease; }
+.phone-frame .phone-view { overflow-y: auto; overscroll-behavior-y: contain; }
+.phone-frame .task-list { flex: 0 1 auto; min-height: 0; }
+.phone-frame .task-item { padding: 2px 5px; gap: 5px; }
+.phone-frame .task-select {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 5px;
+  border-radius: 8px;
+  opacity: 1;
+  color: var(--text);
+  text-align: left;
+}
+.phone-frame .task-select strong { overflow-wrap: anywhere; line-height: 1.4; }
+.phone-frame .task-select span { font-variant-numeric: tabular-nums; }
+.phone-frame .task-remove {
+  flex: none;
+  min-height: 38px;
+  padding: 4px;
+  opacity: 1;
+  color: var(--muted);
+}
+.phone-frame .task-remove:hover, .phone-frame .task-remove:focus-visible { color: var(--accent-dark); }
+.phone-frame .task-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.task-undo button {
+  min-height: 36px;
+  padding: 2px 5px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-dark);
+  cursor: pointer;
+}
+.phone-frame .task-composer, .phone-frame .view-head, .phone-frame .task-undo { flex-shrink: 0; }
+.preview-try {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease;
+}
+@media (hover: hover) {
+  .preview-try:hover, .phone-frame .tab:hover { background: var(--ink-soft); }
+  .phone-frame .phone-primary:hover, .phone-actions #btnPause:hover {
+    background: color-mix(in srgb, var(--accent) 70%, #ffe0ca);
+  }
+}
+
+.duration-picker {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  margin: 5px 0 8px;
+  background: var(--ink-soft);
+  border-radius: 24px;
+}
+.duration-picker button {
+  min-height: 34px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 20px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+.duration-picker [aria-pressed="true"] {
+  background: var(--surface-strong);
+  color: var(--text);
+  font-weight: 650;
+  box-shadow: 0 1px 4px #0002;
+}
+#focusDuration {
+  padding: 5px 8px;
+  color: var(--text);
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+.record-link {
+  min-height: 38px;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+#statsEmpty { line-height: 1.6; text-align: center; }
