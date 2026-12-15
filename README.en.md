@@ -42,7 +42,7 @@ Open **AI Assistant** in the upper-right corner, or tap **Ask AI** on your phone
 
 - The simulator’s **Stats** tab counts completed sessions. Skipped sessions, breaks, and previews do not count. The **Focus trends** chart farther down the page uses sample data.
 - **Refreshing the page** preserves tasks, timer state, and completed sessions in the same tab, but clears the conversation. The mobile app keeps separate records.
-- Use the **upper-right menu** to switch themes or pause the animated background. Motion follows your system’s reduced motion preference by default.
+- Move your pointer to light up the background, or click or tap to send out a ripple. Use the **upper-right menu** to switch themes or turn off **Motion** to pause both the background and pointer effects. Motion follows your system’s reduced motion preference by default.
 
 ## Local development
 
@@ -76,7 +76,7 @@ The [activity endpoint](./netlify/functions/focusing.mjs) uses a Netlify Functio
 | Simulator and history | [demo.js](./src/demo.js) · [simulator.mjs](./src/simulator.mjs) |
 | Question matching and conversation context | [English](./src/assistant-en.mjs) · [Chinese](./src/assistant.mjs) · [Session context](./src/assistant-context.mjs) |
 | Product knowledge and cycle calculations | [prd.mjs](./src/prd.mjs) · [product-guides.mjs](./src/product-guides.mjs) · [focus-cycles.mjs](./src/focus-cycles.mjs) |
-| Animated background | [WebGL 2](./src/section-scenery.js) · [Shader](./src/silk.frag) · [Canvas fallback](./src/light-currents.js) |
+| Animated background | [WebGL 2](./src/section-scenery.js) · [Pointer light](./src/pointer-light.js) · [Shader](./src/silk.frag) · [Canvas fallback](./src/light-currents.js) |
 | Design and data | [Page styles](./src/landing.css) · [Task plans](./src/locale.mjs) · [Sample chart](./src/trend.mjs) · [Web activity](./src/presence.mjs) |
 
 ### Updating the knowledge base

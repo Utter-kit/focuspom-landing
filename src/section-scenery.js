@@ -1,7 +1,9 @@
 import silkSource from "./silk.frag?raw";
 import { createLightCurrent } from "./light-currents.js";
+import { createPointerLight } from "./pointer-light.js";
 
 const field = document.querySelector(".silk-field");
+const light = createPointerLight();
 const vertexSource = `#version 300 es
 void main() {
   vec2 corner = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -35,9 +37,15 @@ function createSilk(canvas) {
   const view = gl.getUniformLocation(program, "uView");
   const clock = gl.getUniformLocation(program, "uTime");
   const pointer = gl.getUniformLocation(program, "uPointer");
+  const viewport = gl.getUniformLocation(program, "uViewport");
+  const lens = gl.getUniformLocation(program, "uLens");
+  const wave = gl.getUniformLocation(program, "uWave");
   return (time, x, y) => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(view, canvas.width, canvas.height);
+    gl.uniform2f(viewport, width, height);
+    gl.uniform3fv(lens, light.lens);
+    gl.uniform4fv(wave, light.wave);
     gl.uniform1f(clock, time * .76);
     gl.uniform2f(pointer, x, y);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -50,11 +58,12 @@ let draw = createSilk(canvas);
 let frame = 0;
 let lastPaint = 0;
 let seconds = 0;
+let width = 0, height = 0;
 const pointer = { x: .5, y: .5, targetX: .5, targetY: .5 };
 
 function resize() {
-  const width = field.clientWidth;
-  const height = field.clientHeight;
+  width = field.clientWidth;
+  height = field.clientHeight;
   const scale = Math.min(window.devicePixelRatio, 1.5, Math.sqrt(1350000 / (width * height)));
   if (!width || !height || !draw) return;
   canvas.width = Math.round(width * scale);
@@ -63,8 +72,9 @@ function resize() {
 }
 
 function tick(now) {
+  light.update(now);
   const elapsed = now - lastPaint;
-  if (elapsed >= 1000 / 30 - 1) {
+  if (draw && elapsed >= 1000 / 30 - 1) {
     const dt = Math.min(elapsed, 100) / 1000;
     seconds += dt;
     const follow = 1 - Math.exp(-dt * 3);
@@ -78,12 +88,15 @@ function tick(now) {
 
 function syncMotion() {
   const playing = !document.hidden && document.documentElement.dataset.motion === "playing";
-  if (playing && draw && !frame) {
+  if (playing && !frame) {
     lastPaint = performance.now();
     frame = requestAnimationFrame(tick);
-  } else if ((!playing || !draw) && frame) {
+  } else if (!playing && frame) {
     cancelAnimationFrame(frame);
     frame = 0;
+    light.clear();
+    // Redraw the frozen background without leaving the light stuck in place.
+    draw?.(seconds, pointer.x, pointer.y);
   }
 }
 

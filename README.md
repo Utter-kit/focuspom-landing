@@ -42,7 +42,7 @@ FocusPom 是一款番茄钟。选一件小事，专心做上几分钟，结束�
 
 - **查看进度**　模拟器的「统计」只计入做完的专注。跳过、休息和状态预览都不计入。官网下方的「专注趋势」使用示例数据。
 - **保存数据**　任务、计时状态和记录保存在当前标签页，刷新后可以恢复。手机 App 的记录单独保存。刷新网页会清空对话。
-- **调整外观**　右上角菜单可以切换深浅色、暂停流动背景。动效默认跟随系统的「减少动态效果」设置。
+- **调整外观**　移动鼠标会照亮附近的光带，点击或轻触时会泛起波纹。右上角菜单可以切换深浅色，关闭「流动背景」可同时暂停指针动效。默认跟随系统的「减少动态效果」设置。
 
 ## 本地开发
 
@@ -76,7 +76,7 @@ npm run dev
 | 模拟器与记录 | [demo.js](./src/demo.js) · [simulator.mjs](./src/simulator.mjs) |
 | 问题匹配与上下文 | [中文问答](./src/assistant.mjs) · [英文问答](./src/assistant-en.mjs) · [会话上下文](./src/assistant-context.mjs) |
 | 产品知识与周期计算 | [prd.mjs](./src/prd.mjs) · [product-guides.mjs](./src/product-guides.mjs) · [focus-cycles.mjs](./src/focus-cycles.mjs) |
-| 动态背景 | [WebGL 2](./src/section-scenery.js) · [着色器](./src/silk.frag) · [Canvas 备用实现](./src/light-currents.js) |
+| 动态背景 | [WebGL 2](./src/section-scenery.js) · [指针光效](./src/pointer-light.js) · [着色器](./src/silk.frag) · [Canvas 备用实现](./src/light-currents.js) |
 | 视觉与数据 | [页面样式](./src/landing.css) · [场景计划](./src/locale.mjs) · [示例趋势](./src/trend.mjs) · [网页人数](./src/presence.mjs) |
 
 ### 更新知识库

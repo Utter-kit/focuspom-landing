@@ -6,6 +6,9 @@ precision highp float;
 uniform vec2 uView;
 uniform float uTime;
 uniform vec2 uPointer;
+uniform vec2 uViewport;
+uniform vec3 uLens;
+uniform vec4 uWave;
 out vec4 outColor;
 
 float noise(vec2 texCoord) {
@@ -31,6 +34,21 @@ float silk(vec2 uv) {
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uView;
+  // Work in CSS pixels so the wave is circular at any render resolution.
+  vec2 pixel = vec2(uv.x, 1.0 - uv.y) * uViewport;
+  vec2 toLens = pixel - uLens.xy;
+  float spot = uLens.z * exp(-dot(toLens, toLens) / 21200.);
+  vec2 shift = -.095 * spot * toLens;
+  float crest = 0.;
+  if (uWave.w > 0.) {
+    vec2 delta = pixel - uWave.xy;
+    float dist = length(delta);
+    float edgeDistance = dist - uWave.z;
+    float wave = uWave.w * exp(-edgeDistance * edgeDistance / 600.);
+    shift += delta / max(dist, 1.) * wave * sin(edgeDistance * .115) * 22.;
+    crest = wave * (.4 + .6 * cos(edgeDistance * .2));
+  }
+  uv += shift * vec2(1., -1.) / uViewport;
   float portrait = 1.0 - smoothstep(.65, 1.25, uView.x / uView.y);
   vec2 coord = (uv - .5) * mix(vec2(1.14, .90), vec2(.70, 1.18), portrait) + .5;
   coord += (uPointer - .5) * vec2(.045, .028);
@@ -67,5 +85,8 @@ void main() {
   vec3 blue = mix(vec3(.14,.33,.85), vec3(.30,.68,1.), .5 + .5 * sin(x * 5. - t));
   vec3 current = (blue * lightBand + vec3(.46,.66,1.) * filament * .69) * (.09 + .64 * pool);
   float grain = (noise(gl_FragCoord.xy) - .5) * .025;
-  outColor = vec4(ink + exposure * (satin + sheen) + current + grain, 1.0);
+  vec3 illumination = (satin + sheen) * min(1.1, exposure + .8 * spot);
+  vec3 glow = vec3(.14, .37, .84) * spot * (.13 + .21 * n)
+            + vec3(.40, .67, 1.) * (.55 * crest);
+  outColor = vec4(ink + illumination + current + glow + grain, 1.0);
 }

@@ -7,6 +7,67 @@
   background: radial-gradient(ellipse at 73% 44%, #304356, #0b1521 58%, #090e16);
 }
 .silk-field canvas { width: 100%; height: 100%; display: block; }
+
+/* Keep the native pointer, hit testing and text selection intact. This layer
+   also supplies the light and tap feedback when WebGL is unavailable. */
+.pointer-light {
+  position: fixed;
+  inset: 0;
+  z-index: 21;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+html[data-motion="paused"] .pointer-light,
+body:has(dialog[open]) .pointer-light { display: none; }
+.pointer-orbit {
+  position: absolute;
+  top: -190px;
+  left: -190px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .22s cubic-bezier(.22,.8,.22,1);
+  background: radial-gradient(closest-side, #c5e6ff30, #609dff20 26%, #487fff0b 62%, transparent);
+}
+.pointer-orbit.is-visible { opacity: 1; }
+.pointer-orbit::before, .pointer-orbit::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+}
+.pointer-orbit::before {
+  inset: 174px;
+  background: conic-gradient(#fff1e7, #ffa888 11%, #ff855600 38%, #c8e1ff30 56%, #cde5ffc4 90%, #fff1e7);
+  mask-image: radial-gradient(closest-side, transparent 88%, black 94%, transparent);
+}
+.pointer-orbit::after {
+  width: 4px;
+  height: 4px;
+  top: 173px;
+  left: 188px;
+  background: #fff0dc;
+  box-shadow: 0 0 3px 1px #ff8456, 0 0 11px 3px #ff84568a;
+  transform-origin: 2px 17px;
+}
+.pointer-orbit.is-visible::before, .pointer-orbit.is-visible::after {
+  animation: pointer-orbit 6s linear infinite;
+}
+@keyframes pointer-orbit { to { transform: rotate(1turn); } }
+.pointer-ripple {
+  position: absolute;
+  margin: -192px;
+  width: 384px;
+  height: 384px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side,
+    #ffb08c5c, #ff996029 16%, #89bfff0a 48%, #9ad3ff38 66%, #bbdcff08 70%,
+    #67acff0d 77%, #8cc9ff24 92%, #c4e7ff66 98.5%, #edfbffec 99.4%, transparent);
+  box-shadow: 0 0 24px #609dff4d;
+}
+@media (forced-colors: active) { .pointer-light { display: none; } }
 .silk-field.soft-light {
   background: url("../assets/focus-light.webp") 80% 55% / cover no-repeat,
     radial-gradient(ellipse at 76% 48%, #1b3046, #0a1018 72%);
