@@ -22,6 +22,13 @@ This repository contains the React and Vite website, an interactive timer simula
 
 The web timer runs in real time. You can take a one-minute break after each of the first three sessions and a five-minute break after the fourth. The mobile app defaults to 25-minute focus sessions.
 
+[Use cases](https://luminous-longma-4a916d.netlify.app/en/#guide) offers six two-step plans. Reading and meeting prep take five minutes. Writing, exam prep, coding and design take ten. Select **Use this task** to load the task and its suggested duration into the idle timer.
+
+## Activity and progress
+
+- **Web focus** estimates how many unique browsers ran a focus timer in the past minute. Multiple tabs in the same browser count once. Browsing, breaks, previews and mobile app use are excluded.
+- **Focus trends** uses D3 to plot sample data. Hover, tap or use the arrow keys to inspect each period. Choose **See my stats** to view your own records in this tab.
+
 ## Assistant and session history
 
 Open **AI Assistant** in the upper-right corner, or tap **Ask AI** on your phone. The assistant can check your progress in the current tab. Send the prompt to the left of each arrow first, then try the follow-up on the right.
@@ -59,6 +66,8 @@ Open [http://127.0.0.1:5173/](http://127.0.0.1:5173/). If that port is busy, use
 
 The [Netlify configuration](./netlify.toml) sets the build command to `npm run build` and the publish directory to `dist`.
 
+The [activity endpoint](./netlify/functions/focusing.mjs) uses a Netlify Function and deploy-specific Blobs. During focus, the browser sends a short-lived random code every 25 seconds. Only its hash and server receipt time are stored. Requests count unique hashes over 60 seconds and clean up expired entries. Tasks, session history and chats stay local. Browsers with storage disabled, Global Privacy Control or Do Not Track enabled skip reporting. On static previews or if the endpoint is unavailable, the count disappears and the timer keeps working.
+
 ## Maintainer guide
 
 | Area | Main files |
@@ -68,6 +77,7 @@ The [Netlify configuration](./netlify.toml) sets the build command to `npm run b
 | Question matching and conversation context | [English](./src/assistant-en.mjs) · [Chinese](./src/assistant.mjs) · [Session context](./src/assistant-context.mjs) |
 | Product knowledge and cycle calculations | [prd.mjs](./src/prd.mjs) · [product-guides.mjs](./src/product-guides.mjs) · [focus-cycles.mjs](./src/focus-cycles.mjs) |
 | Animated background | [WebGL 2](./src/section-scenery.js) · [Shader](./src/silk.frag) · [Canvas fallback](./src/light-currents.js) |
+| Design and data | [Page styles](./src/landing.css) · [Task plans](./src/locale.mjs) · [Sample chart](./src/trend.mjs) · [Web activity](./src/presence.mjs) |
 
 ### Updating the knowledge base
 

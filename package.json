@@ -10,10 +10,11 @@
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
     "@vitejs/plugin-react": "latest",
-    "vite": "latest",
+    "d3-shape": "^3.2.1",
     "react": "latest",
-    "react-dom": "latest"
-  },
-  "devDependencies": {}
+    "react-dom": "latest",
+    "vite": "latest"
+  }
 }

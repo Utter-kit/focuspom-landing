@@ -1,4 +1,3 @@
-import "./section-scenery.css";
 import silkSource from "./silk.frag?raw";
 import { createLightCurrent } from "./light-currents.js";
 

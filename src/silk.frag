@@ -50,10 +50,22 @@ void main() {
   vec2 distanceToLight = (uv - center) * vec2(1.24, 1.0);
   float pool = exp(-3.1 * dot(distanceToLight, distanceToLight));
   float edge = smoothstep(.28, .67, length(uv - .5));
-  float exposure = .23 + .70 * pool + .12 * edge;
-  vec3 ink = vec3(.029, .045, .069);
-  vec3 satin = vec3(.21, .30, .42) * (pow(n, 1.75) * relief);
-  vec3 sheen = vec3(.70, .81, .94) * (.51 * gloss + .21 * pow(n, 6.0));
+  float exposure = .19 + .62 * pool + .15 * edge;
+  vec3 ink = vec3(.021, .035, .064) + vec3(.012, .035, .085) * pool;
+  vec3 satin = vec3(.13, .20, .38) * (pow(n, 1.75) * relief);
+  vec3 sheen = vec3(.51, .67, .96) * (.42 * gloss + .13 * pow(n, 6.0));
+
+  // A folded edge widens at the ends and catches light as it travels.
+  float t = uTime * .42;
+  float x = uv.x + .018 * (uPointer.x - .5);
+  float wave = .062 * sin(x * 5.1 + t) + .037 * sin(7.5 * x - t * .73);
+  float bend = mix(.15 + .52 * x, .32 - .15 * x, portrait);
+  float d = uv.y - bend - wave - .028 * (uPointer.y - .5);
+  float span = .037 + .068 * (1. + cos(4.5 * x + t));
+  float lightBand = exp(-abs(d) / span) * (.44 + .56 * smoothstep(-.02, .01, d));
+  float filament = exp(-abs(d) / (.004 + .07 * span));
+  vec3 blue = mix(vec3(.14,.33,.85), vec3(.30,.68,1.), .5 + .5 * sin(x * 5. - t));
+  vec3 current = (blue * lightBand + vec3(.46,.66,1.) * filament * .69) * (.09 + .64 * pool);
   float grain = (noise(gl_FragCoord.xy) - .5) * .025;
-  outColor = vec4(ink + exposure * (satin + sheen) + grain, 1.0);
+  outColor = vec4(ink + exposure * (satin + sheen) + current + grain, 1.0);
 }

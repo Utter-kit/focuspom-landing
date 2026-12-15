@@ -12,21 +12,20 @@
     <title>FocusPom - iOS 专注番茄钟</title>
     <meta
       name="description"
-      content="FocusPom 是一款面向知识工作者的 iOS 番茄专注工具，支持任务联动、专注统计、深色模式和完成提醒。"
+      content="用 FocusPom 番茄钟专注阅读、备考、写作或编程。在网页上选一个任务，专注 5 或 10 分钟，完成后查看进度。"
     />
     <meta name="theme-color" content="#0a1018" />
     <meta property="og:title" content="FocusPom - iOS 专注番茄钟" />
     <meta
       property="og:description"
-      content="把专注计时、任务进度、统计复盘和系统提醒放进一个清爽的 iOS 工作流。"
+      content="从读两页书到改一段代码，选个任务，在线体验 5 分钟的专注。"
     />
     <meta property="og:image" content="./assets/focuspom-overview.png" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a1018'/%3E%3Cpath d='M51 21A22 22 0 1 1 37 11' stroke='%23ff6b4a' stroke-width='7' fill='none'/%3E%3Cpath d='M32 32L45 14' stroke='white' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="./src/styles.css" />
-    <link rel="stylesheet" href="./src/scenery.css" />
+    <link rel="stylesheet" href="./src/site.css" />
   </head>
   <body>
     <a class="skip-link" href="#top">跳到主要内容</a>
@@ -81,15 +80,32 @@
     <main id="top">
       <section class="hero" data-light-scene="hero" id="demo" aria-labelledby="heroTitle">
         <div class="hero-copy reveal">
-          <h1 id="heroTitle">给一件事，<br />留出 <em id="heroMinutes">5</em> 分钟。</h1>
-          <p class="hero-text">iPhone 番茄钟，记下每一轮专注。</p>
+          <a class="live-focus" id="liveFocus" href="#presence">
+            <span class="signal" aria-hidden="true"></span>
+            <span id="liveLabel">网页番茄钟 · 无需注册</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v5M10 6v.2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/></svg>
+          </a>
+          <h1 id="heroTitle">一次一件事，<br />专注 <em id="heroMinutes">5</em> 分钟。</h1>
+          <p class="hero-text">读两页书，写一段话，或改一段代码。<br />选好任务，让番茄钟帮你记下每一轮进度。</p>
           <div class="hero-actions">
-            <button class="solid-btn big" type="button" data-try-timer>体验计时</button>
-            <a class="guide-link" href="#guide">选择任务 <span aria-hidden="true">↓</span></a>
+            <button class="solid-btn big" type="button" data-try-timer>
+              <span>体验计时</span>
+              <i aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M4 3.6Q4 1.9 5.6 2.8L13 7.1Q14.6 8 13 8.9L5.6 13.2Q4 14.1 4 12.4Z"/></svg></i>
+            </button>
+            <a class="guide-link" href="#guide">选择任务 <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></a>
+          </div>
+          <div class="platforms" aria-label="支持平台">
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></svg>网页版</span>
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>iPhone</span>
+            <span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.5" y="2" width="17" height="20" rx="2.5"/><path d="M10 19h4"/></svg>iPad</span>
           </div>
         </div>
 
         <div class="hero-visual reveal" aria-label="FocusPom 交互演示">
+          <div class="orbit" aria-hidden="true">
+            <div class="orbit-rim"><i></i></div>
+            <div class="orbit-dial"></div>
+          </div>
           <div class="phone-frame" id="phoneDemo" tabindex="-1" aria-label="专注计时模拟器">
             <div class="dynamic-island" id="dynamicIsland" aria-hidden="true">
               <span class="island-dot"></span>
@@ -242,28 +258,34 @@
 
       <div class="scenic-band" data-light-scene="guide">
         <section class="section field-guide" id="guide" aria-labelledby="guide-title">
-          <div id="root"></div>
+          <div id="root" class="reveal"></div>
         </section>
       </div>
 
       <div class="scenic-band" data-light-scene="gallery">
         <section class="section product-gallery" id="features" aria-labelledby="features-title">
           <div class="gallery-copy reveal">
-            <h2 id="features-title">每一轮，都有记录。</h2>
+            <div>
+              <span class="chapter">功能一览</span>
+              <h2 id="features-title">每一轮，都看得见进展。</h2>
+            </div>
             <a class="gallery-original" href="./assets/focuspom-prototype-full.png" target="_blank" rel="noopener">查看完整界面 <span aria-hidden="true">↗</span></a>
           </div>
           <div class="screen-gallery" id="screen-gallery">
-            <button type="button" class="screen-preview" data-demo-view="focus" aria-label="体验专注计时">
-              <img src="./assets/app-focus.webp" loading="lazy" width="478" height="1004" alt="" />
-              <span>专注计时 <i aria-hidden="true">↗</i></span>
-            </button>
             <button type="button" class="screen-preview" data-demo-view="tasks" aria-label="体验任务管理">
-              <img src="./assets/app-tasks.webp" loading="lazy" width="478" height="1004" alt="" />
-              <span>任务管理 <i aria-hidden="true">↗</i></span>
+              <span class="feature-name">任务管理 <i aria-hidden="true">↗</i></span>
+              <span class="feature-line">选一件事，设好这一轮的目标。</span>
+              <span class="feature-device"><img src="./assets/app-tasks.webp" loading="lazy" width="478" height="1004" alt="" /></span>
+            </button>
+            <button type="button" class="screen-preview" data-demo-view="focus" aria-label="体验专注计时">
+              <span class="feature-name">专注计时 <i aria-hidden="true">↗</i></span>
+              <span class="feature-line">中途暂停，回来接着做。</span>
+              <span class="feature-device"><img src="./assets/app-focus.webp" loading="lazy" width="478" height="1004" alt="" /></span>
             </button>
             <button type="button" class="screen-preview" data-demo-view="stats" aria-label="体验专注统计">
-              <img src="./assets/app-stats.webp" loading="lazy" width="478" height="1004" alt="" />
-              <span>专注统计 <i aria-hidden="true">↗</i></span>
+              <span class="feature-name">专注统计 <i aria-hidden="true">↗</i></span>
+              <span class="feature-line">按周、月、年回看专注时长。</span>
+              <span class="feature-device"><img src="./assets/app-stats.webp" loading="lazy" width="478" height="1004" alt="" /></span>
             </button>
           </div>
           <div class="gallery-arrows" role="group" aria-label="浏览功能预览">
@@ -323,19 +345,19 @@
       <div class="scenic-band" data-light-scene="stats">
         <section class="section stats-section" id="stats">
           <div class="section-heading reveal">
-            <h2>专注趋势</h2>
+            <span class="chapter">专注趋势</span>
+            <h2>哪天最专注？</h2>
+            <p>回看这一周的记录，给下周最重要的事留出时间。</p>
+            <button type="button" data-demo-view="stats" class="quiet-action">查看我的记录 <i aria-hidden="true">↗</i></button>
           </div>
           <div class="stats-panel reveal">
             <div class="stats-controls">
+              <span class="sample-label">示例数据</span>
               <div class="filter-chips large" id="pageStatsFilters">
                 <button type="button" class="chip is-active" data-range="week">周</button>
                 <button type="button" class="chip" data-range="month">月</button>
                 <button type="button" class="chip" data-range="year">年</button>
               </div>
-              <label class="range-slider">
-                模拟完成率
-                <input type="range" id="intensitySlider" min="20" max="100" value="68" />
-              </label>
             </div>
             <div class="stats-visual">
               <div class="donut-wrap">
@@ -348,8 +370,12 @@
                   <span>完成率</span>
                 </div>
               </div>
-              <div class="page-bar-chart" id="pageBarChart" role="img" aria-label="专注分布"></div>
+              <div class="trend-chart" id="pageBarChart" role="group" aria-label="专注分布"></div>
             </div>
+            <label class="range-slider">
+              调整示例完成率
+              <input type="range" id="intensitySlider" min="20" max="100" value="68" />
+            </label>
             <div class="stats-foot">
               <div>
                 <span>总番茄</span>
@@ -370,7 +396,10 @@
 
       <div class="scenic-band" data-light-scene="faq">
         <section class="section faq" id="faq">
-          <div class="section-heading compact reveal"><h2>常见问题</h2></div>
+          <div class="section-heading compact reveal">
+            <h2>常见问题</h2>
+            <button class="quiet-action" type="button" data-open-chat aria-haspopup="dialog" aria-controls="assistant-panel">问问 AI 助手 <i aria-hidden="true">↗</i></button>
+          </div>
           <div class="faq-list reveal">
             <details id="details" name="faq">
               <summary>手机 App 支持哪些设备？</summary>
@@ -384,6 +413,14 @@
               <summary>中途被打断怎么办？</summary>
               <p>点「暂停」保留进度，回来后继续。跳过的轮次不计入统计。</p>
             </details>
+            <details name="faq" id="presence">
+              <summary>网页专注人数是怎么算的？</summary>
+              <p>统计最近 1 分钟内实际运行专注计时的浏览器，同一浏览器只计一次。网页用短期随机标识去重，不发送任务、聊天或专注记录。浏览、休息和状态预览不计入，App 用户也不在其中。</p>
+            </details>
+            <details name="faq">
+              <summary>关掉网页后，记录还在吗？</summary>
+              <p>在同一标签页刷新或切换语言，任务和计时进度都会保留。关闭标签页后这些记录会清除，手机 App 的数据单独保存。</p>
+            </details>
           </div>
         </section>
       </div>
@@ -391,7 +428,7 @@
     </main>
 
     <footer class="site-footer" data-light-scene="footer">
-      <strong>FocusPom</strong>
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><strong>FocusPom</strong></a>
       <a href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
     </footer>
 

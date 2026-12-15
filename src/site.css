@@ -1,0 +1,8 @@
+/* Load layout styles before the browser positions an incoming section link. */
+@import "./styles.css";
+@import "./scenery.css";
+@import "./dialogs.css";
+@import "./timer.css";
+@import "./section-scenery.css";
+@import "./localization.css";
+@import "./landing.css";

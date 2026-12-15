@@ -164,6 +164,17 @@ export function getEnglishReply(question, previous = null, state = null) {
   const switching = /^(?:what about |how about |and )?(?:on |in )?(?:my |the )?(?:web|website|browser|simulator|app|mobile app|phone|iphone|ios)(?: version)?$/.test(q);
   const explicit = /\b(?:web|website|browser|simulator)\b/.test(q) ? "web" : /\b(?:app|phone|iphone|ios|mobile)\b/.test(q) ? "app" : null;
   const platform = explicit ?? "web";
+  if (/how many (?:users|browsers)|how many people (?:are (?:focusing|online|using)|use|used|have used)|active users|user count|live count/.test(q)) {
+    if (platform === "app" || /registered|downloads|total users/.test(q)) {
+      return { answer: "I don’t have an app user count. The number at the top covers web timers in the last minute." };
+    }
+    const count = state?.webCount;
+    const result = Number.isInteger(count) ? `${count} ${count === 1 ? "browser" : "browsers"} ran a focus timer in the last minute.` : "I don’t have a fresh count. Try the top of the page.";
+    return { answer: result + " Each browser counts once. Breaks, previews and app sessions are excluded." };
+  }
+  if (/what (?:tasks|use cases) (?:can i (?:choose|pick)|are there|do you support)/.test(q)) {
+    return { answer: "Use cases has plans for reading, writing, exam prep, coding, meetings and design. Try Meetings to prepare an agenda in five minutes." };
+  }
   if (switching && previous?.personal) return personal(previous.personal, previous.range, platform, state);
   if (switching && previous?.guide) return { ...guideReply(previous.guide, platform), action: undefined };
   if (switching && previous?.plan != null) return plan(previous.plan, previous.minutes, platform);

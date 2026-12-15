@@ -296,6 +296,15 @@ export function getReply(question, previous = null, simulator = null) {
   const webHint = /1比1|只有(?:5|五)分钟|5分钟和10分钟|下轮专注时长|帮我启动|帮我开|替我开始|预览|查看计时|跳过确认|撤销|专注趋势|模拟完成率/.test(query);
   const platform = explicit ?? (webHint ? "web" : previous?.platform ?? (simulator ? "web" : "app"));
   const specific = query.replace(scopedPrefix, "");
+  if (/专注人数|在线人数|用户数|多少(?:人|用户).{0,10}(?:专注|在用|使用|在线)|(?:现在|目前|有)多少(?:人|用户)$|几个人在专注/.test(query)) {
+    if (explicit === "app" || /累计|注册|下载量|总用户/.test(query)) return { answer: "我没有 App 的用户总数。首页显示的是最近 1 分钟内用网页计时的人数估算。" };
+    const count = simulator?.webCount;
+    const result = Number.isInteger(count) ? `最近 1 分钟有 ${count} 个浏览器运行过专注计时。` : "我暂时看不到最新人数，可以回到首页顶部看看。";
+    return { answer: result + "同一浏览器只算一次，休息和预览都不算。这个数字只包含网页版。" };
+  }
+  if (/有哪些使用场景|支持哪些场景|可以选什么任务|有哪几种任务/.test(query)) {
+    return { answer: "在「使用场景」里，可以选阅读、写作、备考、编程、会议或设计。比如开会前只有 5 分钟，就选「会议」，点「使用此任务」把议程带到计时器里。" };
+  }
   const personalPlatform = explicit ?? (previous?.personal ? previous.platform : simulator ? "web" : platform);
   const personal = personalReply(query, previous, simulator, personalPlatform, switching);
   if (personal) return personal;

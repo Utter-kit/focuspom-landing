@@ -1,10 +1,10 @@
-import "./dialogs.css";
 /* FocusPom landing page interactions */
-import "./timer.css";
 import { breakSeconds, clockModes, focusChoices, loadSimulator, periodStats, saveSimulator } from "./simulator.mjs";
 import { getReply } from "./assistant.mjs";
 import { getEnglishReply } from "./assistant-en.mjs";
 import { copy, english, scenes, presetName, localizeTasks } from "./locale.mjs";
+import { drawTrend } from "./trend.mjs";
+import { recentWebCount, watchPresence } from "./presence.mjs";
 import { resolveCycle } from "./focus-cycles.mjs";
 import fullPrototypeUrl from "../assets/focuspom-prototype-full.png";
 import englishScreens from "../assets/focuspom-overview-en.webp";
@@ -13,12 +13,12 @@ document.querySelector(".gallery-original").href = copy(fullPrototypeUrl, englis
 
 const RING_C = 827;
 const STATS_DATA = {
-  week: { total: 47, trend: "+8%", streak: copy("6 天", "6 days"), bars: [6, 8, 5, 9, 7, 4, 8] },
-  month: { total: 186, trend: "+12%", streak: copy("14 天", "14 days"), bars: [12, 18, 15, 22, 19, 16, 20, 14, 21, 17, 19, 13] },
-  year: { total: 2140, trend: "+23%", streak: copy("31 天", "31 days"), bars: [140, 165, 178, 192, 201, 188, 210, 195, 220, 205, 198, 248] },
+  week: { previous: 43, streak: copy("7 天", "7 days"), bars: [6, 8, 5, 9, 7, 4, 8] },
+  month: { previous: 166, streak: copy("14 天", "14 days"), bars: [27, 49, 32, 41, 37] },
+  year: { previous: 1900, streak: copy("31 天", "31 days"), bars: [140, 165, 178, 192, 201, 188, 210, 195, 220, 205, 198, 248] },
 };
 
-const DEFAULT_TASKS = scenes.map(scene => ({
+const DEFAULT_TASKS = scenes.slice(0, 3).map(scene => ({
   id: scene.id, preset: scene.id, name: presetName(scene), done: 0, total: 1, active: scene.id === 1,
 }));
 
@@ -32,6 +32,7 @@ const reserveStatus = document.querySelector("#reserveStatus");
 
 const timerState = loadSimulator(DEFAULT_TASKS);
 localizeTasks(timerState.tasks);
+const refreshPresence = watchPresence(timerState);
 
 const els = {
   focusView: document.querySelector('[data-view="focus"]'),
@@ -190,7 +191,9 @@ els.durationPicker.addEventListener("click", event => {
 els.focusDuration.addEventListener("change", () => chooseDuration(Number(els.focusDuration.value)));
 
 function renderTime() {
-  setRingProgress(timerState.remaining / timerState.total);
+  const fraction = timerState.remaining / timerState.total;
+  setRingProgress(fraction);
+  document.querySelector(".orbit").style.setProperty("--elapsed", (1 - fraction) + "turn");
   els.timerDisplay.textContent = formatTime(timerState.remaining);
   els.islandTime.textContent = els.timerDisplay.textContent;
 }
@@ -198,7 +201,7 @@ function renderTime() {
 function renderTimerUI() {
   const mode = timerState.mode;
   const resting = mode === "shortBreak" || mode === "longBreak";
-  heroAction.textContent = mode === "idle" ? copy("体验计时", "Start timer") : mode === "paused" ? copy("继续计时", "Resume timer") : copy("查看计时", "View timer");
+  heroAction.querySelector("span").textContent = mode === "idle" ? copy("体验计时", "Start timer") : mode === "paused" ? copy("继续计时", "Resume timer") : copy("查看计时", "View timer");
   previewAction.firstChild.textContent = mode === "idle" ? copy("体验此状态 ", "Preview in timer ") : copy("返回当前计时 ", "Back to timer ");
   applyFocusTheme();
   updateSessionBadge();
@@ -304,6 +307,7 @@ function setMode(mode, remaining, total = durationFor(mode)) {
   renderTimerUI();
   if (clockModes.includes(mode)) startTimer();
   saveSimulator(timerState);
+  refreshPresence();
 }
 
 function showPhone(view = "focus") {
@@ -333,6 +337,7 @@ els.btnSkip.addEventListener("click", () => {
   if (timerState.mode === "running" || timerState.mode === "paused") {
     stopTimer();
     els.skipDialog.hidden = false;
+    refreshPresence();
     saveSimulator(timerState, true);
     phoneScreen.inert = true;
     els.btnCancelSkip.focus({ preventScroll: true });
@@ -346,6 +351,7 @@ function cancelSkip() {
   els.skipDialog.hidden = true;
   phoneScreen.inert = false;
   if (timerState.mode === "running") startTimer();
+  refreshPresence();
   saveSimulator(timerState);
   els.btnSkip.focus({ preventScroll: true });
 }
@@ -474,7 +480,7 @@ const gallery = document.querySelector(".screen-gallery");
 const previews = [...gallery.querySelectorAll("[data-demo-view]")];
 const galleryArrows = document.querySelector(".gallery-arrows");
 const [previousScreen, nextScreen] = galleryArrows.querySelectorAll("button");
-previews.forEach((preview) => {
+document.querySelectorAll("[data-demo-view]").forEach((preview) => {
   preview.addEventListener("click", () => showPhone(preview.dataset.demoView));
 });
 function syncGalleryArrows() {
@@ -622,11 +628,14 @@ function updatePhoneStats(range = els.statsFilters.querySelector(".is-active").d
 
 function updatePageStats(range, intensity) {
   const data = STATS_DATA[range];
-  els.pageStatsTotal.textContent = String(Math.round(data.total * (intensity / 68)));
-  els.pageStatsTrend.textContent = data.trend;
+  const values = data.bars.map(value => Math.max(1, Math.round(value * intensity / 68)));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const change = Math.round((total / data.previous - 1) * 100);
+  els.pageStatsTotal.textContent = total.toLocaleString(english ? "en" : "zh-CN");
+  els.pageStatsTrend.textContent = (change > 0 ? "+" : "") + change + "%";
+  els.pageStatsTrend.classList.toggle("trend-up", change > 0);
   els.pageStatsStreak.textContent = data.streak;
-  const max = Math.ceil(Math.max(...data.bars) * 100 / 68);
-  renderBarChart(els.pageBarChart, data.bars.map((v) => Math.round(v * (intensity / 68))), max);
+  drawTrend(els.pageBarChart, range, values, Math.ceil(Math.max(...data.bars) * 100 / 68));
 
   const offset = 301.59 * (1 - intensity / 100);
   els.donutFill.style.strokeDashoffset = String(offset);
@@ -791,7 +800,8 @@ async function answerQuestion(question) {
   try {
     tick();
     const { mode, minutes, total, remaining, round, totalRounds, sample, tasks, records } = timerState;
-    const context = { mode, minutes, total, remaining, round, totalRounds, sample, tasks, records, confirmingSkip: !els.skipDialog.hidden };
+    const context = { mode, minutes, total, remaining, round, totalRounds, sample, tasks, records,
+      webCount: recentWebCount(), confirmingSkip: !els.skipDialog.hidden };
     const answer = english ? getEnglishReply : getReply;
     reply = await resolveCycle(answer(question, previousReply, context));
   } finally {
