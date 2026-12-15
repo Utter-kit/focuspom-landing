@@ -119,7 +119,45 @@ function openLinkedDetails() {
   for (let detail = target; detail; detail = detail.parentElement?.closest("details")) detail.open = true;
 }
 window.addEventListener("hashchange", openLinkedDetails);
-openLinkedDetails();
+
+// Keep the document the same height on reload. A collapsed panel above the
+// viewport would put different content under the browser's saved scroll offset.
+const readingKey = "focuspom.reading.v1";
+const folds = [...document.querySelectorAll("main details")];
+const gallery = document.getElementById("screen-gallery");
+window.addEventListener("pagehide", () => {
+  try {
+    sessionStorage.setItem(readingKey, JSON.stringify({
+      path: location.pathname,
+      top: window.scrollY,
+      left: gallery.scrollLeft,
+      expanded: folds.map(fold => fold.open),
+    }));
+  } catch { /* Native scroll restoration still works without storage. */ }
+});
+
+function restoreReadingPosition() {
+  if (performance.getEntriesByType("navigation")[0]?.type !== "reload") return false;
+  let saved;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(readingKey));
+  } catch { return false; }
+  if (saved?.path !== location.pathname || !Array.isArray(saved.expanded)) return false;
+  folds.forEach((fold, i) => { fold.open = saved.expanded[i] === true; });
+  if (Number.isFinite(saved.left)) gallery.scrollTo({ left: saved.left, behavior: "instant" });
+  // Some browsers prefer the old URL fragment on reload. Correct it once after
+  // layout, without changing how new links or back/forward navigation work.
+  window.addEventListener("pageshow", () => {
+    requestAnimationFrame(() => {
+      if (Number.isFinite(saved.top) && window.scrollY !== saved.top) {
+        window.scrollTo({ top: saved.top, behavior: "instant" });
+      }
+    });
+  }, { once: true });
+  return true;
+}
+
+if (!restoreReadingPosition()) openLinkedDetails();
 
 function readPreference(key) {
   try { return localStorage.getItem(key); } catch { return null; }

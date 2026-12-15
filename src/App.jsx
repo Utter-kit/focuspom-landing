@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from "react";
+import React, { useState } from "react";
 import { tryGuideTask } from "./demo.js";
 import { copy, scenes } from "./locale.mjs";
 
@@ -11,16 +11,6 @@ function selectedScene() {
 export default function App() {
   const [scene, setScene] = useState(selectedScene);
   const minute = copy(" 分钟", " min");
-  // The guide fills an initially empty section above the gallery and stats.
-  // Align a deep link after that section has its final height.
-  useLayoutEffect(() => {
-    if (!location.hash || performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
-    const section = document.getElementById(location.hash.slice(1));
-    if (section?.matches("main, section, details, #phoneDemo")) {
-      section.scrollIntoView({ block: "start", behavior: "instant" });
-    }
-  }, []);
-
   function select(item) {
     setScene(item);
     try { sessionStorage.setItem("focuspom.scene", item.id); } catch { /* Memory-only mode. */ }
