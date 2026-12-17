@@ -8,6 +8,7 @@
 body { font-family: var(--display); }
 main[id], section[id], details[id], #phoneDemo { scroll-margin-top: calc(var(--header-height) + 32px); }
 .reveal { transition-duration: .85s; }
+.reveal.is-restored { transition: none; }
 button, .quiet-action i, .hero-actions a, .hero-actions i, .hero-actions svg {
   transition: transform .4s var(--spring), background-color .3s var(--spring), color .3s var(--spring);
 }

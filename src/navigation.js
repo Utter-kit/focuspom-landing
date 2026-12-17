@@ -141,6 +141,7 @@ document.getElementById("liveFocus").addEventListener("click", event => {
 // viewport would put different content under the browser's saved scroll offset.
 const readingKey = "focuspom.reading.v1";
 const folds = [...document.querySelectorAll("main details")];
+const reveals = [...document.querySelectorAll("main .reveal")];
 const gallery = document.getElementById("screen-gallery");
 window.addEventListener("pagehide", () => {
   try {
@@ -150,39 +151,43 @@ window.addEventListener("pagehide", () => {
       top: window.scrollY,
       left: gallery.scrollLeft,
       expanded: folds.map(fold => fold.open),
+      revealed: reveals.map(block => block.classList.contains("is-visible")),
     }));
   } catch { /* Native scroll restoration still works without storage. */ }
 });
 
-function restoreReadingPosition() {
-  const navigation = performance.getEntriesByType?.("navigation")[0]?.type;
+export function restoreReadingPosition() {
+  const navigation = performance.getEntriesByType?.("navigation")?.[0]?.type;
   let saved;
   try {
     saved = JSON.parse(sessionStorage.getItem(readingKey));
-  } catch { return false; }
-  if (!Array.isArray(saved?.expanded)) return false;
+  } catch { return openLinkedDetails(); }
+  if (!Array.isArray(saved?.expanded)) return openLinkedDetails();
   const reloading = navigation === "reload" && saved.path === location.pathname;
   // The explicit language link also works when navigation timing is unavailable.
   const switching = saved.path !== location.pathname && saved.languageDestination === location.pathname + location.hash;
-  if (!reloading && !switching) return false;
+  if (!reloading && !switching) return openLinkedDetails();
   folds.forEach((fold, i) => { fold.open = saved.expanded[i] === true; });
   if (Number.isFinite(saved.left)) gallery.scrollTo({ left: saved.left, behavior: "instant" });
   // Translated text can change section heights. Follow the section link instead
   // of reusing the other language's absolute scroll offset.
-  if (switching) return true;
-  // Some browsers prefer the old URL fragment on reload. Correct it once after
-  // layout, without changing how new links or back/forward navigation work.
-  window.addEventListener("pageshow", () => {
-    requestAnimationFrame(() => {
-      if (Number.isFinite(saved.top) && window.scrollY !== saved.top) {
-        window.scrollTo({ top: saved.top, behavior: "instant" });
-      }
-    });
-  }, { once: true });
-  return true;
-}
+  if (switching || !Number.isFinite(saved.top)) return;
 
-if (!restoreReadingPosition()) openLinkedDetails();
+  // Already-read sections should be visible at their final position on the first frame.
+  reveals.forEach((block, i) => {
+    if (saved.revealed?.[i] === true) block.classList.add("is-visible", "is-restored");
+  });
+  // Finish only the initial text entrances. Later clicks still animate normally.
+  for (const text of document.querySelectorAll(".is-restored .scene-content, .is-restored details[open] p")) {
+    text.getAnimations().forEach(animation => animation.finish());
+  }
+  function alignViewport() {
+    if (window.scrollY !== saved.top) window.scrollTo({ top: saved.top, behavior: "instant" });
+  }
+  alignViewport();
+  // Some browsers apply an old URL fragment after the initial layout.
+  window.addEventListener("pageshow", () => requestAnimationFrame(alignViewport), { once: true });
+}
 
 function readPreference(key) {
   try { return localStorage.getItem(key); } catch { return null; }
