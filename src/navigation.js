@@ -8,6 +8,7 @@ const languageOptions = document.getElementById("language-options");
 const languageLinks = [...languageOptions.querySelectorAll("a")];
 const languageLink = languageOptions.querySelector("a:not([aria-current])");
 const otherPage = languageLink.pathname;
+let languageDestination;
 const links = [...header.querySelectorAll("#site-navigation a")];
 const mobilePages = menu.querySelector(".menu-pages");
 mobilePages.append(...links.map((link) => link.cloneNode(true)));
@@ -56,7 +57,12 @@ languageOptions.addEventListener("click", (event) => {
   const option = event.target.closest("a");
   if (!option) return;
   if (option.hasAttribute("aria-current")) event.preventDefault();
-  else updateSection();
+  else {
+    updateSection();
+    if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      languageDestination = option.pathname + option.hash;
+    }
+  }
   showPanel(null, true);
 });
 menu.addEventListener("click", (event) => {
@@ -76,6 +82,7 @@ matchMedia("(max-width: 760px)").addEventListener("change", () => {
 
 const allLinks = header.querySelectorAll("[data-nav]");
 const sections = links.map((link) => document.querySelector(link.hash));
+const explorer = document.getElementById("states");
 let current;
 let frame = 0;
 function updateSection() {
@@ -89,7 +96,11 @@ function updateSection() {
     (distanceToEnd < innerHeight * .35 && faq.getBoundingClientRect().top < innerHeight * .6);
   const active = readingFAQ ? faq : sections.findLast(section => section.getBoundingClientRect().top <= threshold);
   // Keep the section in view when switching languages, even after manual scrolling.
-  const anchor = active?.id ?? (scrollY > 120 ? "phoneDemo" : location.hash === "#demo" ? "demo" : "");
+  let anchor = active?.id ?? (scrollY > 120 ? "phoneDemo" : location.hash === "#demo" ? "demo" : "");
+  if (anchor === "features" && explorer.open) {
+    const bounds = explorer.getBoundingClientRect();
+    if (bounds.top <= threshold && bounds.bottom > threshold) anchor = explorer.id;
+  }
   const destination = otherPage + (anchor ? "#" + anchor : "");
   if (languageLink.getAttribute("href") !== destination) languageLink.setAttribute("href", destination);
   if (active === current) return;
@@ -119,6 +130,12 @@ function openLinkedDetails() {
   for (let detail = target; detail; detail = detail.parentElement?.closest("details")) detail.open = true;
 }
 window.addEventListener("hashchange", openLinkedDetails);
+// Following the same fragment again doesn't fire hashchange.
+document.getElementById("liveFocus").addEventListener("click", event => {
+  if (location.hash === event.currentTarget.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+    openLinkedDetails();
+  }
+});
 
 // Keep the document the same height on reload. A collapsed panel above the
 // viewport would put different content under the browser's saved scroll offset.
@@ -129,6 +146,7 @@ window.addEventListener("pagehide", () => {
   try {
     sessionStorage.setItem(readingKey, JSON.stringify({
       path: location.pathname,
+      languageDestination,
       top: window.scrollY,
       left: gallery.scrollLeft,
       expanded: folds.map(fold => fold.open),
@@ -137,14 +155,21 @@ window.addEventListener("pagehide", () => {
 });
 
 function restoreReadingPosition() {
-  if (performance.getEntriesByType("navigation")[0]?.type !== "reload") return false;
+  const navigation = performance.getEntriesByType?.("navigation")[0]?.type;
   let saved;
   try {
     saved = JSON.parse(sessionStorage.getItem(readingKey));
   } catch { return false; }
-  if (saved?.path !== location.pathname || !Array.isArray(saved.expanded)) return false;
+  if (!Array.isArray(saved?.expanded)) return false;
+  const reloading = navigation === "reload" && saved.path === location.pathname;
+  // The explicit language link also works when navigation timing is unavailable.
+  const switching = saved.path !== location.pathname && saved.languageDestination === location.pathname + location.hash;
+  if (!reloading && !switching) return false;
   folds.forEach((fold, i) => { fold.open = saved.expanded[i] === true; });
   if (Number.isFinite(saved.left)) gallery.scrollTo({ left: saved.left, behavior: "instant" });
+  // Translated text can change section heights. Follow the section link instead
+  // of reusing the other language's absolute scroll offset.
+  if (switching) return true;
   // Some browsers prefer the old URL fragment on reload. Correct it once after
   // layout, without changing how new links or back/forward navigation work.
   window.addEventListener("pageshow", () => {

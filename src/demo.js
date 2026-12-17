@@ -1,5 +1,5 @@
 /* FocusPom landing page interactions */
-import { breakSeconds, clockModes, focusChoices, loadSimulator, periodStats, saveSimulator } from "./simulator.mjs";
+import { breakSeconds, clockModes, focusChoices, loadSimulator, periodStats, saveSimulator, setRemaining } from "./simulator.mjs";
 import { getReply } from "./assistant.mjs";
 import { getEnglishReply } from "./assistant-en.mjs";
 import { copy, english, scenes, presetName, localizeTasks } from "./locale.mjs";
@@ -161,7 +161,7 @@ const phoneScreen = phone.querySelector(".phone-screen");
 const heroAction = document.querySelector("[data-try-timer]");
 const previewAction = document.getElementById("tryState");
 const stateCards = [...document.querySelectorAll(".state-card")];
-let selectedPreview = "idle";
+let selectedPreview = stateCards.find(card => card.dataset.state === timerState.preview)?.dataset.state ?? "idle";
 
 function durationFor(mode) {
   return breakSeconds[mode] ?? timerState.minutes * 60;
@@ -180,6 +180,7 @@ function chooseDuration(minutes) {
     setMode("idle");
   } else {
     els.focusDuration.value = String(minutes);
+    if (breakSeconds[timerState.mode]) els.heroMinutes.textContent = String(minutes);
     saveSimulator(timerState, !els.skipDialog.hidden);
   }
   previewState(selectedPreview);
@@ -252,11 +253,11 @@ function focusAction() {
 
 function tick() {
   if (!timerState.deadline) return;
-  const remaining = Math.max(0, Math.ceil((timerState.deadline - Date.now()) / 1000));
-  if (remaining === timerState.remaining) return;
-  timerState.remaining = remaining;
+  const previous = timerState.remaining;
+  setRemaining(timerState, timerState.deadline - Date.now());
+  if (timerState.remaining === previous && previous > 0) return;
   renderTime();
-  if (remaining > 0) return;
+  if (timerState.remaining > 0) return;
 
   const restoreFocus = phone.contains(document.activeElement);
   if (timerState.mode === "running") {
@@ -280,7 +281,7 @@ function tick() {
   if (restoreFocus && !els.focusView.hidden) focusAction();
 }
 
-function startTimer(deadline = Date.now() + timerState.remaining * 1000) {
+function startTimer(deadline = Date.now() + timerState.remainingMs) {
   stopTimer();
   timerState.deadline = deadline;
   timerState.timerId = setInterval(tick, 200);
@@ -298,12 +299,12 @@ function finishBreak() {
   setMode("idle");
 }
 
-function setMode(mode, remaining, total = durationFor(mode)) {
+function setMode(mode, remainingMs, total = durationFor(mode)) {
   stopTimer();
   timerState.mode = mode;
   timerState.total = total;
   if (mode === "idle") timerState.sample = false;
-  timerState.remaining = remaining ?? (mode === "complete" ? 0 : timerState.total);
+  setRemaining(timerState, remainingMs ?? (mode === "complete" ? 0 : timerState.total * 1000));
   renderTimerUI();
   if (clockModes.includes(mode)) startTimer();
   saveSimulator(timerState);
@@ -318,15 +319,16 @@ function showPhone(view = "focus") {
   else phone.querySelector('[data-tab="' + view + '"]').focus({ preventScroll: true });
 }
 
-els.btnPrimary.addEventListener("click", () => {
-  if (timerState.mode === "paused") setMode("running", timerState.remaining, timerState.total);
+function startFocus() {
+  if (timerState.mode === "paused") setMode("running", timerState.remainingMs, timerState.total);
   else setMode("running");
   focusAction();
-});
+}
+els.btnPrimary.addEventListener("click", startFocus);
 els.btnPause.addEventListener("click", () => {
   tick();
   if (timerState.mode !== "running") return;
-  setMode("paused", timerState.remaining, timerState.total);
+  setMode("paused", timerState.remainingMs, timerState.total);
   focusAction();
 });
 
@@ -355,7 +357,12 @@ function cancelSkip() {
   saveSimulator(timerState);
   els.btnSkip.focus({ preventScroll: true });
 }
-els.btnCancelSkip.addEventListener("click", cancelSkip);
+// Explicitly choosing "Keep focusing" resumes a paused session. Escape only
+// dismisses the prompt and preserves the state from before it opened.
+els.btnCancelSkip.addEventListener("click", () => {
+  if (timerState.mode === "paused") startFocus();
+  else cancelSkip();
+});
 els.btnConfirmSkip.addEventListener("click", () => {
   setMode("idle");
   focusAction();
@@ -387,7 +394,7 @@ document.getElementById("btnViewRecords").addEventListener("click", () => {
 
 heroAction.addEventListener("click", () => {
   if (!els.skipDialog.hidden) cancelSkip();
-  if (timerState.mode === "idle" || timerState.mode === "paused") els.btnPrimary.click();
+  if (timerState.mode === "idle" || timerState.mode === "paused") startFocus();
   showPhone();
 });
 
@@ -396,6 +403,7 @@ export function tryGuideTask(scene) {
   const { minutes } = scene;
   if (timerState.mode === "idle") chooseDuration(minutes);
   let task = timerState.tasks.find(item => item.preset === scene.id);
+  if (!task && lastRemoval?.task.preset === scene.id) task = restoreRemovedTask();
   if (!task) {
     task = { id: Date.now(), preset: scene.id, name, done: 0, total: 1, active: false };
     timerState.tasks.push(task);
@@ -420,16 +428,20 @@ function previewState(mode) {
   });
 }
 stateCards.forEach((card) => {
-  card.addEventListener("click", () => previewState(card.dataset.state));
+  card.addEventListener("click", () => {
+    previewState(card.dataset.state);
+    timerState.preview = selectedPreview;
+    saveSimulator(timerState, !els.skipDialog.hidden);
+  });
 });
 previewAction.addEventListener("click", () => {
   if (timerState.mode === "idle") {
     timerState.sample = selectedPreview !== "idle";
-    setMode(selectedPreview, previewSeconds(selectedPreview));
+    setMode(selectedPreview, previewSeconds(selectedPreview) * 1000);
   }
   showPhone();
 });
-previewState("idle");
+previewState(selectedPreview);
 
 const phoneTabs = [...document.querySelectorAll(".phone-tabs .tab")];
 function switchTab(tab) {
@@ -550,8 +562,7 @@ function renderTasks() {
     els.taskList.appendChild(li);
   });
 }
-undoTask.querySelector("button").addEventListener("click", () => {
-  if (!lastRemoval) return;
+function restoreRemovedTask() {
   const { task, index } = lastRemoval;
   const wasEmpty = timerState.tasks.length === 0;
   if (task.active) timerState.tasks.forEach((item) => { item.active = false; });
@@ -559,6 +570,11 @@ undoTask.querySelector("button").addEventListener("click", () => {
   timerState.tasks.splice(index, 0, task);
   lastRemoval = null;
   undoTask.hidden = true;
+  return task;
+}
+undoTask.querySelector("button").addEventListener("click", () => {
+  if (!lastRemoval) return;
+  const task = restoreRemovedTask();
   renderTasks();
   updateTaskLabel();
   saveSimulator(timerState, !els.skipDialog.hidden);
@@ -642,30 +658,35 @@ function updatePageStats(range, intensity) {
   els.donutValue.textContent = `${intensity}%`;
 }
 
-function bindFilterChips(container, onChange) {
-  const chips = container.querySelectorAll(".chip");
+function bindFilterChips(container, key, onChange) {
+  const chips = [...container.querySelectorAll(".chip")];
+  function select(selected) {
+    for (const chip of chips) {
+      chip.classList.toggle("is-active", chip === selected);
+      chip.setAttribute("aria-pressed", String(chip === selected));
+    }
+    timerState[key] = selected.dataset.range;
+    onChange(selected.dataset.range);
+  }
+  select(chips.find(chip => chip.dataset.range === timerState[key]) ?? chips[0]);
   chips.forEach((chip) => {
-    chip.setAttribute("aria-pressed", String(chip.classList.contains("is-active")));
     chip.addEventListener("click", () => {
       if (chip.classList.contains("is-active")) return;
-      chips.forEach((item) => {
-        item.classList.toggle("is-active", item === chip);
-        item.setAttribute("aria-pressed", String(item === chip));
-      });
-      onChange(chip.dataset.range);
+      select(chip);
+      saveSimulator(timerState, !els.skipDialog.hidden);
     });
   });
 }
 
-bindFilterChips(els.statsFilters, (range) => updatePhoneStats(range));
-bindFilterChips(els.pageStatsFilters, (range) => {
-  updatePageStats(range, Number(els.intensitySlider.value));
-});
+if (Number.isFinite(timerState.exampleRate)) els.intensitySlider.value = String(timerState.exampleRate);
+bindFilterChips(els.statsFilters, "statsRange", updatePhoneStats);
+bindFilterChips(els.pageStatsFilters, "exampleRange", range => updatePageStats(range, els.intensitySlider.valueAsNumber));
 
 els.intensitySlider.addEventListener("input", () => {
-  const range = els.pageStatsFilters.querySelector(".chip.is-active")?.dataset.range || "week";
-  updatePageStats(range, Number(els.intensitySlider.value));
+  timerState.exampleRate = els.intensitySlider.valueAsNumber;
+  updatePageStats(timerState.exampleRange, timerState.exampleRate);
 });
+els.intensitySlider.addEventListener("change", () => saveSimulator(timerState, !els.skipDialog.hidden));
 
 document.querySelectorAll(".toggle").forEach((toggle) => {
   if (typeof timerState.options?.[toggle.dataset.toggle] === "boolean") {
@@ -908,8 +929,6 @@ reserveModal.addEventListener("close", () => {
 
 renderTimerUI();
 renderTasks();
-updatePhoneStats("week");
-updatePageStats("week", Number(els.intensitySlider.value));
 if (clockModes.includes(timerState.mode)) {
   startTimer(timerState.deadline);
   tick();
